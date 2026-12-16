@@ -126,17 +126,482 @@
           <span class="speech__text" id="speech-text">두근두근!</span>
         </div>
         <div class="pet-screen" id="pet-screen">
-          <div class="night-sky" aria-hidden="true">
-            <span class="night-star ns1">✦</span>
-            <span class="night-star ns2">✧</span>
-            <span class="night-star ns3">✦</span>
-            <span class="night-moon">🌙</span>
+          <!-- 자연 배경: 낮 초원 / 밤 초원 -->
+          <div class="scene" id="scene" aria-hidden="true">
+            <div class="scene__layer scene__day">
+              <svg class="scene-svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="scSkyDay" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#45abea"/>
+                    <stop offset="30%" stop-color="#7ccdf6"/>
+                    <stop offset="58%" stop-color="#b9e8fb"/>
+                    <stop offset="80%" stop-color="#e4f8ee"/>
+                    <stop offset="100%" stop-color="#d8f3ce"/>
+                  </linearGradient>
+                  <radialGradient id="scSunGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fffbe2" stop-opacity=".98"/>
+                    <stop offset="34%" stop-color="#ffe98a" stop-opacity=".8"/>
+                    <stop offset="68%" stop-color="#ffec9e" stop-opacity=".24"/>
+                    <stop offset="100%" stop-color="#ffec9e" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="scMountFar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#84b5d6"/>
+                    <stop offset="100%" stop-color="#c5e3ec"/>
+                  </linearGradient>
+                  <linearGradient id="scMountMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5f9fa8"/>
+                    <stop offset="100%" stop-color="#9dd0bc"/>
+                  </linearGradient>
+                  <linearGradient id="scHillBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a9e27f"/>
+                    <stop offset="100%" stop-color="#7ecb5e"/>
+                  </linearGradient>
+                  <linearGradient id="scHillMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#84d463"/>
+                    <stop offset="100%" stop-color="#5cb84b"/>
+                  </linearGradient>
+                  <linearGradient id="scHillFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#70c656"/>
+                    <stop offset="100%" stop-color="#3a8e39"/>
+                  </linearGradient>
+                  <linearGradient id="scWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c6f0ff"/>
+                    <stop offset="45%" stop-color="#72cbf3"/>
+                    <stop offset="100%" stop-color="#3b9bdc"/>
+                  </linearGradient>
+                  <linearGradient id="scStream" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#9fe0fb"/>
+                    <stop offset="100%" stop-color="#5fbdee"/>
+                  </linearGradient>
+                  <radialGradient id="scCanopyA" cx="34%" cy="26%" r="80%">
+                    <stop offset="0%" stop-color="#9be878"/>
+                    <stop offset="52%" stop-color="#5cb455"/>
+                    <stop offset="100%" stop-color="#34894b"/>
+                  </radialGradient>
+                  <radialGradient id="scCanopyB" cx="34%" cy="26%" r="80%">
+                    <stop offset="0%" stop-color="#79cf65"/>
+                    <stop offset="100%" stop-color="#2f8146"/>
+                  </radialGradient>
+                  <linearGradient id="scTrunk" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#7f5234"/>
+                    <stop offset="50%" stop-color="#a9744a"/>
+                    <stop offset="100%" stop-color="#6a4128"/>
+                  </linearGradient>
+                  <linearGradient id="scBeam" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff8d0" stop-opacity=".28"/>
+                    <stop offset="100%" stop-color="#fff8d0" stop-opacity="0"/>
+                  </linearGradient>
+                  <g id="scDaisy">
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#ffffff"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#ffffff" transform="rotate(72)"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#ffffff" transform="rotate(144)"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#ffffff" transform="rotate(216)"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#ffffff" transform="rotate(288)"/>
+                    <circle r="2.1" fill="#ffcf33"/>
+                  </g>
+                  <g id="scPink">
+                    <ellipse cx="-2.8" cy="-3.6" rx="2.5" ry="3.4" fill="#ff9cc4" transform="rotate(-24 -2.8 -3.6)"/>
+                    <ellipse cx="2.8" cy="-3.6" rx="2.5" ry="3.4" fill="#ff9cc4" transform="rotate(24 2.8 -3.6)"/>
+                    <ellipse cx="0" cy="-5.4" rx="2.3" ry="3.4" fill="#ffb8d6"/>
+                    <circle cx="0" cy="-2.4" r="1.7" fill="#ffe26b"/>
+                  </g>
+                  <g id="scBlue">
+                    <circle cx="-3.2" cy="-4" r="2.6" fill="#8fc4ff"/>
+                    <circle cx="3.2" cy="-4" r="2.6" fill="#8fc4ff"/>
+                    <circle cx="0" cy="-6.4" r="2.8" fill="#a9d3ff"/>
+                    <circle cx="0" cy="-3.4" r="1.6" fill="#fff3a6"/>
+                  </g>
+                  <g id="scTulip">
+                    <path d="M0 2 C-4.6 -2 -5 -8 -2.6 -11 C-1.2 -7.4 1.2 -7.4 2.6 -11 C5 -8 4.6 -2 0 2Z" fill="#ff7fae"/>
+                    <path d="M0 2 L0 12" stroke="#2f8a3d" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M0 8 C-4 7 -6 4 -7 2" stroke="#2f8a3d" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  </g>
+                  <g id="scTuft">
+                    <path d="M0 0 C-2 -8 -6 -12 -10 -14 M0 0 C-1 -10 0 -16 2 -21 M0 0 C3 -8 7 -11 11 -13" stroke="#2b8137" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                  </g>
+                  <g id="scPine">
+                    <rect x="-2.4" y="20" width="4.8" height="11" rx="1.5" fill="#6d452b"/>
+                    <path d="M0 -14 L-13 10 L-6 10 L-17 32 L17 32 L6 10 L13 10 Z" fill="#3a8a55"/>
+                    <path d="M0 -14 L-7 4 L-1 4 L0 -4 Z" fill="#63b472" opacity=".55"/>
+                  </g>
+                  <g id="scTreeRound">
+                    <rect x="-5" y="8" width="10" height="36" rx="4" fill="url(#scTrunk)"/>
+                    <circle cx="-17" cy="5" r="18" fill="url(#scCanopyB)"/>
+                    <circle cx="18" cy="7" r="19" fill="url(#scCanopyA)"/>
+                    <circle cx="0" cy="-9" r="25" fill="url(#scCanopyA)"/>
+                    <circle cx="3" cy="14" r="15" fill="url(#scCanopyB)"/>
+                    <circle cx="-7" cy="-15" r="8" fill="#b3f08c" opacity=".4"/>
+                  </g>
+                  <g id="scBush">
+                    <ellipse cx="0" cy="2" rx="27" ry="15" fill="#3c954e"/>
+                    <circle cx="-14" cy="-5" r="13" fill="#55b25a"/>
+                    <circle cx="7" cy="-9" r="15" fill="#6ac764"/>
+                    <circle cx="20" cy="0" r="11" fill="#48a755"/>
+                    <circle cx="-10" cy="-8" r="2.2" fill="#ff7aa8"/>
+                    <circle cx="6" cy="-12" r="2.2" fill="#fff3a6"/>
+                    <circle cx="16" cy="-3" r="2.2" fill="#ff7aa8"/>
+                  </g>
+                  <g id="scButterfly">
+                    <ellipse cx="-5" cy="-1" rx="5.5" ry="4" fill="#ffd44d" transform="rotate(-24 -5 -1)"/>
+                    <ellipse cx="5" cy="-1" rx="5.5" ry="4" fill="#ffd44d" transform="rotate(24 5 -1)"/>
+                    <ellipse cx="-3.6" cy="3.4" rx="3.4" ry="2.6" fill="#ff9ec7" transform="rotate(-16 -3.6 3.4)"/>
+                    <ellipse cx="3.6" cy="3.4" rx="3.4" ry="2.6" fill="#ff9ec7" transform="rotate(16 3.6 3.4)"/>
+                    <ellipse cx="0" cy="1" rx="1.2" ry="4.2" fill="#4a3a2a"/>
+                  </g>
+                  <g id="scCloudShape">
+                    <ellipse cx="-28" cy="4" rx="30" ry="17" fill="#ffffff"/>
+                    <ellipse cx="4" cy="-8" rx="32" ry="22" fill="#ffffff"/>
+                    <ellipse cx="36" cy="2" rx="28" ry="18" fill="#ffffff"/>
+                    <rect x="-60" y="0" width="124" height="22" rx="11" fill="#ffffff"/>
+                    <ellipse cx="0" cy="17" rx="52" ry="6" fill="#c9e6f6" opacity=".55"/>
+                  </g>
+                </defs>
+
+                <rect x="0" y="0" width="800" height="520" fill="url(#scSkyDay)"/>
+                <polygon points="608,92 250,520 520,520" fill="url(#scBeam)"/>
+                <g transform="translate(608 92)">
+                  <circle r="128" fill="url(#scSunGlow)"/>
+                  <g class="sc-sunrays" opacity=".55">
+                    <g stroke="#fff6c2" stroke-width="4" stroke-linecap="round">
+                      <line x1="0" y1="-62" x2="0" y2="-80"/><line x1="44" y1="-44" x2="57" y2="-57"/>
+                      <line x1="62" y1="0" x2="80" y2="0"/><line x1="44" y1="44" x2="57" y2="57"/>
+                      <line x1="0" y1="62" x2="0" y2="80"/><line x1="-44" y1="44" x2="-57" y2="57"/>
+                      <line x1="-62" y1="0" x2="-80" y2="0"/><line x1="-44" y1="-44" x2="-57" y2="-57"/>
+                    </g>
+                  </g>
+                  <circle r="42" fill="#ffe36e"/>
+                  <circle r="36" fill="#fff3a1"/>
+                  <circle cx="-12" cy="-13" r="10" fill="#fffbe0" opacity=".7"/>
+                </g>
+                <g transform="translate(128 98)">
+                  <g class="sc-cloud sc-cloud--1"><use href="#scCloudShape"/></g>
+                </g>
+                <g transform="translate(404 60) scale(.72)">
+                  <g class="sc-cloud sc-cloud--2" opacity=".95"><use href="#scCloudShape"/></g>
+                </g>
+                <g transform="translate(586 152) scale(.5)">
+                  <g class="sc-cloud sc-cloud--3" opacity=".85"><use href="#scCloudShape"/></g>
+                </g>
+                <g class="sc-bird sc-bird--1" stroke="#48688c" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7">
+                  <path d="M286 118 q6 -6 12 0 q6 -6 12 0"/>
+                  <path d="M332 132 q5 -5 10 0 q5 -5 10 0"/>
+                </g>
+                <path d="M-20 330 L58 252 L112 282 L172 196 L226 258 L274 232 L326 274 L392 200 L448 262 L504 234 L558 274 L622 210 L684 264 L744 228 L820 298 L820 380 L-20 380 Z" fill="url(#scMountFar)"/>
+                <path d="M172 196 L190 214 L180 216 L172 208 L163 215 L154 211 Z" fill="#f4fbff" opacity=".9"/>
+                <path d="M392 200 L410 218 L400 220 L392 212 L383 219 L374 215 Z" fill="#f4fbff" opacity=".9"/>
+                <path d="M622 210 L640 228 L630 230 L622 222 L613 229 L604 225 Z" fill="#f4fbff" opacity=".9"/>
+                <path d="M-20 352 L48 306 L118 332 L198 288 L278 336 L358 302 L438 338 L518 294 L598 334 L678 306 L758 336 L820 308 L820 400 L-20 400 Z" fill="url(#scMountMid)"/>
+                <path d="M-20 362 C120 324 250 336 360 356 C480 378 580 328 700 336 C750 339 790 350 820 358 L820 540 L-20 540 Z" fill="url(#scHillBack)"/>
+                <g>
+                  <use href="#scPine" transform="translate(250 318) scale(.62)"/>
+                  <use href="#scPine" transform="translate(272 324) scale(.5)"/>
+                  <use href="#scPine" transform="translate(294 316) scale(.68)"/>
+                  <use href="#scPine" transform="translate(320 326) scale(.54)"/>
+                  <use href="#scPine" transform="translate(344 322) scale(.44)"/>
+                  <use href="#scPine" transform="translate(540 318) scale(.55)"/>
+                  <use href="#scPine" transform="translate(562 312) scale(.66)"/>
+                  <use href="#scPine" transform="translate(588 322) scale(.5)"/>
+                  <use href="#scPine" transform="translate(800 318) scale(.6)"/>
+                </g>
+                <path d="M-20 404 C110 372 230 374 360 394 C500 416 620 368 740 376 C780 379 810 386 820 390 L820 540 L-20 540 Z" fill="url(#scHillMid)"/>
+                <path d="M330 384 C386 396 438 396 504 402 L504 418 C436 412 380 410 316 398 Z" fill="url(#scStream)" opacity=".92"/>
+                <path class="sc-stream-shine" d="M336 393 C392 403 440 404 498 409" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="12 14" opacity=".75"/>
+                <g>
+                  <path d="M94 450 C104 396 100 346 110 296 L132 296 C134 350 136 398 148 450 Z" fill="url(#scTrunk)"/>
+                  <path d="M112 338 C98 328 86 322 70 316" stroke="#7f5234" stroke-width="8" stroke-linecap="round" fill="none"/>
+                  <path d="M128 330 C142 318 154 312 168 306" stroke="#7f5234" stroke-width="8" stroke-linecap="round" fill="none"/>
+                  <circle cx="70" cy="286" r="44" fill="url(#scCanopyB)"/>
+                  <circle cx="172" cy="278" r="46" fill="url(#scCanopyA)"/>
+                  <circle cx="118" cy="238" r="62" fill="url(#scCanopyA)"/>
+                  <circle cx="92" cy="316" r="30" fill="url(#scCanopyB)"/>
+                  <circle cx="148" cy="318" r="30" fill="url(#scCanopyB)"/>
+                  <circle cx="96" cy="214" r="24" fill="#b6f08e" opacity=".38"/>
+                  <circle cx="140" cy="252" r="16" fill="#a8ec84" opacity=".3"/>
+                  <circle cx="52" cy="256" r="8" fill="#ff8f8f"/>
+                  <circle cx="170" cy="300" r="7" fill="#ffd44d"/>
+                  <circle cx="120" cy="284" r="7" fill="#ff8f8f"/>
+                </g>
+                <use href="#scTreeRound" transform="translate(700 350) scale(.9)"/>
+                <use href="#scTreeRound" transform="translate(746 368) scale(1.1)"/>
+                <path d="M-20 446 C120 418 260 424 400 438 C540 452 660 436 820 444 L820 540 L-20 540 Z" fill="url(#scHillFront)"/>
+                <ellipse cx="602" cy="412" rx="118" ry="31" fill="url(#scWater)"/>
+                <ellipse cx="602" cy="412" rx="118" ry="31" fill="none" stroke="#e9fbff" stroke-width="2.5" opacity=".55"/>
+                <path d="M548 404 q14 -6 28 0 M604 418 q14 -6 28 0 M566 426 q10 -4 20 0 M636 398 q10 -4 20 0" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+                <ellipse cx="560" cy="420" rx="13" ry="5" fill="#59b85a"/>
+                <path d="M552 420 L560 416 L566 421 Z" fill="#3e9a4a"/>
+                <ellipse cx="650" cy="406" rx="10" ry="4" fill="#59b85a"/>
+                <g transform="translate(568 409)">
+                  <ellipse cx="0" cy="0" rx="7" ry="4.6" fill="#ff9cc4"/>
+                  <path d="M0 0 L0 -6" stroke="#3e9a4a" stroke-width="1.6"/>
+                  <circle cx="0" cy="-6.5" r="2.2" fill="#fff3a6"/>
+                </g>
+                <g stroke="#3c8f4a" stroke-width="2.4" stroke-linecap="round" fill="none">
+                  <path d="M476 412 C472 396 472 384 476 372"/>
+                  <path d="M484 414 C482 402 484 390 490 380"/>
+                  <path d="M728 414 C732 400 732 388 728 378"/>
+                  <path d="M738 416 C742 404 742 394 738 386"/>
+                </g>
+                <ellipse cx="477" cy="370" rx="3.4" ry="8" fill="#8a5a34"/>
+                <ellipse cx="490" cy="378" rx="3.4" ry="8" fill="#8a5a34"/>
+                <ellipse cx="728" cy="376" rx="3.2" ry="7" fill="#8a5a34"/>
+                <use href="#scBush" transform="translate(278 466) scale(1.05)"/>
+                <use href="#scBush" transform="translate(212 486) scale(.8)"/>
+                <use href="#scBush" transform="translate(712 474) scale(1.12)"/>
+                <g>
+                  <use href="#scDaisy" transform="translate(236 494) scale(1.25)"/>
+                  <use href="#scDaisy" transform="translate(330 506) scale(.95)"/>
+                  <use href="#scDaisy" transform="translate(476 498) scale(1.1)"/>
+                  <use href="#scDaisy" transform="translate(672 500) scale(1.2)"/>
+                  <use href="#scDaisy" transform="translate(770 490) scale(.9)"/>
+                  <use href="#scPink" transform="translate(208 510) scale(1.3)"/>
+                  <use href="#scPink" transform="translate(358 492) scale(1.05)"/>
+                  <use href="#scPink" transform="translate(444 512) scale(1.2)"/>
+                  <use href="#scPink" transform="translate(706 512) scale(1.15)"/>
+                  <use href="#scBlue" transform="translate(262 508) scale(1.2)"/>
+                  <use href="#scBlue" transform="translate(506 508) scale(1.0)"/>
+                  <use href="#scBlue" transform="translate(640 490) scale(1.1)"/>
+                  <use href="#scTulip" transform="translate(180 496) scale(1.25)"/>
+                  <use href="#scTulip" transform="translate(566 500) scale(1.15)"/>
+                  <use href="#scTulip" transform="translate(748 504) scale(1.2)"/>
+                  <use href="#scDaisy" transform="translate(410 470) scale(.7)"/>
+                  <use href="#scPink" transform="translate(300 448) scale(.8)"/>
+                  <use href="#scBlue" transform="translate(680 458) scale(.8)"/>
+                </g>
+                <g>
+                  <use href="#scTuft" transform="translate(252 502) scale(1.25)"/>
+                  <use href="#scTuft" transform="translate(392 512) scale(1.1)"/>
+                  <use href="#scTuft" transform="translate(536 500) scale(1.15)"/>
+                  <use href="#scTuft" transform="translate(628 512) scale(1.25)"/>
+                  <use href="#scTuft" transform="translate(162 512) scale(1.3)"/>
+                  <use href="#scTuft" transform="translate(760 508) scale(1.2)"/>
+                  <use href="#scTuft" transform="translate(310 476) scale(.85)"/>
+                  <use href="#scTuft" transform="translate(486 468) scale(.8)"/>
+                </g>
+                <path d="M-20 512 C36 488 110 490 170 520 L170 540 L-20 540 Z" fill="#2e7a33" opacity=".85"/>
+                <path d="M820 514 C760 490 690 492 636 522 L636 540 L820 540 Z" fill="#2e7a33" opacity=".85"/>
+                <g transform="translate(312 262)">
+                  <g class="sc-butterfly sc-butterfly--1"><use href="#scButterfly" transform="scale(1.1)"/></g>
+                </g>
+                <g transform="translate(588 320)">
+                  <g class="sc-butterfly sc-butterfly--2"><use href="#scButterfly" transform="scale(.92)"/></g>
+                </g>
+              </svg>
+            </div>
+            <div class="scene__layer scene__night">
+              <svg class="scene-svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="scnSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#070f2c"/>
+                    <stop offset="38%" stop-color="#152a5c"/>
+                    <stop offset="62%" stop-color="#2a4482"/>
+                    <stop offset="82%" stop-color="#48609c"/>
+                    <stop offset="100%" stop-color="#33487e"/>
+                  </linearGradient>
+                  <radialGradient id="scnMoonGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff6cd" stop-opacity=".95"/>
+                    <stop offset="35%" stop-color="#ffeaa0" stop-opacity=".45"/>
+                    <stop offset="100%" stop-color="#ffeaa0" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="scnMountFar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2b4178"/>
+                    <stop offset="100%" stop-color="#40578f"/>
+                  </linearGradient>
+                  <linearGradient id="scnMountMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1b3160"/>
+                    <stop offset="100%" stop-color="#27467c"/>
+                  </linearGradient>
+                  <linearGradient id="scnHillBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e5062"/>
+                    <stop offset="100%" stop-color="#173f4f"/>
+                  </linearGradient>
+                  <linearGradient id="scnHillMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#184452"/>
+                    <stop offset="100%" stop-color="#113442"/>
+                  </linearGradient>
+                  <linearGradient id="scnHillFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#143e44"/>
+                    <stop offset="100%" stop-color="#0a252c"/>
+                  </linearGradient>
+                  <linearGradient id="scnWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4a70b4"/>
+                    <stop offset="45%" stop-color="#2a4c8c"/>
+                    <stop offset="100%" stop-color="#122750"/>
+                  </linearGradient>
+                  <radialGradient id="scnCanopyA" cx="34%" cy="26%" r="80%">
+                    <stop offset="0%" stop-color="#2f7268"/>
+                    <stop offset="55%" stop-color="#1d5452"/>
+                    <stop offset="100%" stop-color="#123b44"/>
+                  </radialGradient>
+                  <radialGradient id="scnCanopyB" cx="34%" cy="26%" r="80%">
+                    <stop offset="0%" stop-color="#266058"/>
+                    <stop offset="100%" stop-color="#0f343e"/>
+                  </radialGradient>
+                  <linearGradient id="scnTrunk" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1f2338"/>
+                    <stop offset="50%" stop-color="#343b55"/>
+                    <stop offset="100%" stop-color="#181c30"/>
+                  </linearGradient>
+                  <g id="scnDaisy">
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#d3e0ff"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#d3e0ff" transform="rotate(72)"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#d3e0ff" transform="rotate(144)"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#d3e0ff" transform="rotate(216)"/>
+                    <ellipse cx="0" cy="-4.6" rx="2.4" ry="3.6" fill="#d3e0ff" transform="rotate(288)"/>
+                    <circle r="2.1" fill="#ffe28a"/>
+                  </g>
+                  <g id="scnPink">
+                    <ellipse cx="-2.8" cy="-3.6" rx="2.5" ry="3.4" fill="#e2a9d6" transform="rotate(-24 -2.8 -3.6)"/>
+                    <ellipse cx="2.8" cy="-3.6" rx="2.5" ry="3.4" fill="#e2a9d6" transform="rotate(24 2.8 -3.6)"/>
+                    <ellipse cx="0" cy="-5.4" rx="2.3" ry="3.4" fill="#f0bfe2"/>
+                    <circle cx="0" cy="-2.4" r="1.7" fill="#ffe28a"/>
+                  </g>
+                  <g id="scnBlue">
+                    <circle cx="-3.2" cy="-4" r="2.6" fill="#7fa8ee"/>
+                    <circle cx="3.2" cy="-4" r="2.6" fill="#7fa8ee"/>
+                    <circle cx="0" cy="-6.4" r="2.8" fill="#9dbdf5"/>
+                    <circle cx="0" cy="-3.4" r="1.6" fill="#ffe28a"/>
+                  </g>
+                  <g id="scnTuft">
+                    <path d="M0 0 C-2 -8 -6 -12 -10 -14 M0 0 C-1 -10 0 -16 2 -21 M0 0 C3 -8 7 -11 11 -13" stroke="#1d5a52" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                  </g>
+                  <g id="scnPine">
+                    <rect x="-2.4" y="20" width="4.8" height="11" rx="1.5" fill="#1c2035"/>
+                    <path d="M0 -14 L-13 10 L-6 10 L-17 32 L17 32 L6 10 L13 10 Z" fill="#17434c"/>
+                    <path d="M0 -14 L-7 4 L-1 4 L0 -4 Z" fill="#27605c" opacity=".6"/>
+                  </g>
+                  <g id="scnTreeRound">
+                    <rect x="-5" y="8" width="10" height="36" rx="4" fill="url(#scnTrunk)"/>
+                    <circle cx="-17" cy="5" r="18" fill="url(#scnCanopyB)"/>
+                    <circle cx="18" cy="7" r="19" fill="url(#scnCanopyA)"/>
+                    <circle cx="0" cy="-9" r="25" fill="url(#scnCanopyA)"/>
+                    <circle cx="3" cy="14" r="15" fill="url(#scnCanopyB)"/>
+                    <circle cx="-7" cy="-15" r="8" fill="#4d8f82" opacity=".35"/>
+                  </g>
+                  <g id="scnBush">
+                    <ellipse cx="0" cy="2" rx="27" ry="15" fill="#123e46"/>
+                    <circle cx="-14" cy="-5" r="13" fill="#1a4c52"/>
+                    <circle cx="7" cy="-9" r="15" fill="#22605a"/>
+                    <circle cx="20" cy="0" r="11" fill="#18474e"/>
+                    <circle cx="-10" cy="-8" r="2" fill="#ffd6e8"/>
+                    <circle cx="6" cy="-12" r="2" fill="#fff0a8"/>
+                    <circle cx="16" cy="-2" r="2" fill="#ffd6e8"/>
+                  </g>
+                  <g id="scnCloudShape">
+                    <ellipse cx="-28" cy="4" rx="30" ry="17" fill="#2a3d74"/>
+                    <ellipse cx="4" cy="-8" rx="32" ry="22" fill="#2a3d74"/>
+                    <ellipse cx="36" cy="2" rx="28" ry="18" fill="#2a3d74"/>
+                    <rect x="-60" y="0" width="124" height="22" rx="11" fill="#2a3d74"/>
+                    <ellipse cx="0" cy="-2" rx="54" ry="10" fill="#4a5f9c" opacity=".35"/>
+                  </g>
+                </defs>
+                <rect x="0" y="0" width="800" height="520" fill="url(#scnSky)"/>
+                <g id="scStars"></g>
+                <g transform="translate(608 94)">
+                  <circle r="118" fill="url(#scnMoonGlow)"/>
+                  <circle r="40" fill="#fff6d0"/>
+                  <circle cx="-11" cy="-8" r="7" fill="#efe0a8" opacity=".75"/>
+                  <circle cx="12" cy="9" r="9" fill="#efe0a8" opacity=".6"/>
+                  <circle cx="-4" cy="16" r="4.5" fill="#efe0a8" opacity=".6"/>
+                  <circle cx="14" cy="-14" r="4" fill="#efe0a8" opacity=".55"/>
+                  <circle cx="-8" cy="-13" r="5" fill="#fffbe8" opacity=".8"/>
+                </g>
+                <g transform="translate(128 98)">
+                  <g class="sc-cloud sc-cloud--1" opacity=".8"><use href="#scnCloudShape"/></g>
+                </g>
+                <g transform="translate(404 60) scale(.72)">
+                  <g class="sc-cloud sc-cloud--2" opacity=".72"><use href="#scnCloudShape"/></g>
+                </g>
+                <g transform="translate(586 168) scale(.5)">
+                  <g class="sc-cloud sc-cloud--3" opacity=".6"><use href="#scnCloudShape"/></g>
+                </g>
+                <path d="M-20 330 L58 252 L112 282 L172 196 L226 258 L274 232 L326 274 L392 200 L448 262 L504 234 L558 274 L622 210 L684 264 L744 228 L820 298 L820 380 L-20 380 Z" fill="url(#scnMountFar)"/>
+                <path d="M172 196 L190 214 L180 216 L172 208 L163 215 L154 211 Z" fill="#dbe6ff" opacity=".8"/>
+                <path d="M392 200 L410 218 L400 220 L392 212 L383 219 L374 215 Z" fill="#dbe6ff" opacity=".8"/>
+                <path d="M622 210 L640 228 L630 230 L622 222 L613 229 L604 225 Z" fill="#dbe6ff" opacity=".8"/>
+                <path d="M-20 352 L48 306 L118 332 L198 288 L278 336 L358 302 L438 338 L518 294 L598 334 L678 306 L758 336 L820 308 L820 400 L-20 400 Z" fill="url(#scnMountMid)"/>
+                <path d="M-20 362 C120 324 250 336 360 356 C480 378 580 328 700 336 C750 339 790 350 820 358 L820 540 L-20 540 Z" fill="url(#scnHillBack)"/>
+                <path d="M-20 362 C120 324 250 336 360 356 C480 378 580 328 700 336 C750 339 790 350 820 358" fill="none" stroke="#8fd0d8" stroke-width="2" opacity=".18"/>
+                <g>
+                  <use href="#scnPine" transform="translate(250 318) scale(.62)"/>
+                  <use href="#scnPine" transform="translate(272 324) scale(.5)"/>
+                  <use href="#scnPine" transform="translate(294 316) scale(.68)"/>
+                  <use href="#scnPine" transform="translate(320 326) scale(.54)"/>
+                  <use href="#scnPine" transform="translate(344 322) scale(.44)"/>
+                  <use href="#scnPine" transform="translate(540 318) scale(.55)"/>
+                  <use href="#scnPine" transform="translate(562 312) scale(.66)"/>
+                  <use href="#scnPine" transform="translate(588 322) scale(.5)"/>
+                  <use href="#scnPine" transform="translate(800 318) scale(.6)"/>
+                </g>
+                <path d="M-20 404 C110 372 230 374 360 394 C500 416 620 368 740 376 C780 379 810 386 820 390 L820 540 L-20 540 Z" fill="url(#scnHillMid)"/>
+                <path d="M-20 404 C110 372 230 374 360 394 C500 416 620 368 740 376 C780 379 810 386 820 390" fill="none" stroke="#7fc0c8" stroke-width="2" opacity=".16"/>
+                <path d="M330 384 C386 396 438 396 504 402 L504 418 C436 412 380 410 316 398 Z" fill="#22427e" opacity=".85"/>
+                <path class="sc-stream-shine sc-stream-shine--night" d="M336 393 C392 403 440 404 498 409" fill="none" stroke="#bcd4ff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12 14" opacity=".55"/>
+                <g>
+                  <path d="M94 450 C104 396 100 346 110 296 L132 296 C134 350 136 398 148 450 Z" fill="url(#scnTrunk)"/>
+                  <path d="M112 338 C98 328 86 322 70 316" stroke="#242a44" stroke-width="8" stroke-linecap="round" fill="none"/>
+                  <path d="M128 330 C142 318 154 312 168 306" stroke="#242a44" stroke-width="8" stroke-linecap="round" fill="none"/>
+                  <circle cx="70" cy="286" r="44" fill="url(#scnCanopyB)"/>
+                  <circle cx="172" cy="278" r="46" fill="url(#scnCanopyA)"/>
+                  <circle cx="118" cy="238" r="62" fill="url(#scnCanopyA)"/>
+                  <circle cx="92" cy="316" r="30" fill="url(#scnCanopyB)"/>
+                  <circle cx="148" cy="318" r="30" fill="url(#scnCanopyB)"/>
+                  <circle cx="96" cy="214" r="24" fill="#5da095" opacity=".25"/>
+                  <circle cx="140" cy="252" r="16" fill="#4d8f85" opacity=".22"/>
+                </g>
+                <use href="#scnTreeRound" transform="translate(700 350) scale(.9)"/>
+                <use href="#scnTreeRound" transform="translate(746 368) scale(1.1)"/>
+                <path d="M-20 446 C120 418 260 424 400 438 C540 452 660 436 820 444 L820 540 L-20 540 Z" fill="url(#scnHillFront)"/>
+                <ellipse cx="602" cy="412" rx="118" ry="31" fill="url(#scnWater)"/>
+                <ellipse cx="602" cy="412" rx="118" ry="31" fill="none" stroke="#9db8ec" stroke-width="2" opacity=".4"/>
+                <ellipse cx="612" cy="408" rx="46" ry="12" fill="#dfeaff" opacity=".3"/>
+                <path d="M566 404 q14 -5 28 0 M620 418 q14 -5 28 0 M584 424 q10 -4 20 0" fill="none" stroke="#dfeaff" stroke-width="2.2" stroke-linecap="round" opacity=".5"/>
+                <ellipse cx="560" cy="420" rx="13" ry="5" fill="#235a5a"/>
+                <ellipse cx="650" cy="406" rx="10" ry="4" fill="#235a5a"/>
+                <g stroke="#1d5050" stroke-width="2.4" stroke-linecap="round" fill="none">
+                  <path d="M476 412 C472 396 472 384 476 372"/>
+                  <path d="M484 414 C482 402 484 390 490 380"/>
+                  <path d="M728 414 C732 400 732 388 728 378"/>
+                  <path d="M738 416 C742 404 742 394 738 386"/>
+                </g>
+                <ellipse cx="477" cy="370" rx="3.4" ry="8" fill="#3a3a55"/>
+                <ellipse cx="490" cy="378" rx="3.4" ry="8" fill="#3a3a55"/>
+                <use href="#scnBush" transform="translate(278 466) scale(1.05)"/>
+                <use href="#scnBush" transform="translate(212 486) scale(.8)"/>
+                <use href="#scnBush" transform="translate(712 474) scale(1.12)"/>
+                <g opacity=".85">
+                  <use href="#scnDaisy" transform="translate(236 494) scale(1.25)"/>
+                  <use href="#scnDaisy" transform="translate(330 506) scale(.95)"/>
+                  <use href="#scnDaisy" transform="translate(476 498) scale(1.1)"/>
+                  <use href="#scnDaisy" transform="translate(672 500) scale(1.2)"/>
+                  <use href="#scnPink" transform="translate(208 510) scale(1.3)"/>
+                  <use href="#scnPink" transform="translate(358 492) scale(1.05)"/>
+                  <use href="#scnPink" transform="translate(444 512) scale(1.2)"/>
+                  <use href="#scnPink" transform="translate(706 512) scale(1.15)"/>
+                  <use href="#scnBlue" transform="translate(262 508) scale(1.2)"/>
+                  <use href="#scnBlue" transform="translate(506 508) scale(1.0)"/>
+                  <use href="#scnBlue" transform="translate(640 490) scale(1.1)"/>
+                  <use href="#scnDaisy" transform="translate(410 470) scale(.7)"/>
+                  <use href="#scnPink" transform="translate(300 448) scale(.8)"/>
+                </g>
+                <g>
+                  <use href="#scnTuft" transform="translate(252 502) scale(1.25)"/>
+                  <use href="#scnTuft" transform="translate(392 512) scale(1.1)"/>
+                  <use href="#scnTuft" transform="translate(536 500) scale(1.15)"/>
+                  <use href="#scnTuft" transform="translate(628 512) scale(1.25)"/>
+                  <use href="#scnTuft" transform="translate(162 512) scale(1.3)"/>
+                  <use href="#scnTuft" transform="translate(760 508) scale(1.2)"/>
+                </g>
+                <path d="M-20 512 C36 488 110 490 170 520 L170 540 L-20 540 Z" fill="#0a2429" opacity=".9"/>
+                <path d="M820 514 C760 490 690 492 636 522 L636 540 L820 540 Z" fill="#0a2429" opacity=".9"/>
+              </svg>
+              <div class="fireflies" id="fireflies"></div>
+            </div>
           </div>
           <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
           <div class="mood-badge" id="mood-badge" aria-hidden="true">😊</div>
-          <button class="lamp-btn" id="btn-lamp" type="button" aria-label="재우기">🌙 재우기</button>
           <button class="treat-btn" id="btn-treat" type="button" hidden>💊 치료하기</button>
           <div class="pet-holder" id="pet-holder">
+            <div class="pet-shadow" aria-hidden="true"></div>
             <div class="pet-visual" id="pet-visual"></div>
           </div>
           <div class="poop-layer" id="poop-layer" aria-hidden="true"></div>
@@ -196,6 +661,167 @@
         <button class="game-pick" type="button" data-pick="paper"><span class="game-pick__emoji">✋</span>보</button>
       </div>
       <button class="btn btn--big btn--primary game-ok" id="game-ok" type="button" hidden>좋아! ✨</button>
+    </div>
+  </div>
+
+  <!-- 미니게임 선택 -->
+  <div class="modal" id="modal-games" hidden role="dialog" aria-modal="true" aria-labelledby="games-title">
+    <div class="modal__card modal__card--games">
+      <header class="modal__head">
+        <h2 id="games-title">🎮 뭐 하고 놀까?</h2>
+        <button class="icon-btn" data-close="modal-games" type="button" aria-label="게임 선택 닫기">✕</button>
+      </header>
+      <p class="game-desc">놀고 싶은 게임을 골라 봐! 놀면 <b>행복도</b>와 <b>성장도</b>가 쑥쑥 올라가~</p>
+      <div class="minigame-grid">
+        <button class="minigame-card minigame-card--catch" type="button" data-minigame="catch">
+          <span class="minigame-card__icon">🍎</span>
+          <span class="minigame-card__title">나무열매 받기</span>
+          <span class="minigame-card__desc">떨어지는 열매를 받고 돌·폭탄은 피해! (15초)</span>
+        </button>
+        <button class="minigame-card minigame-card--direction" type="button" data-minigame="direction">
+          <span class="minigame-card__icon">⬅️➡️</span>
+          <span class="minigame-card__title">좌우 방향 맞추기</span>
+          <span class="minigame-card__desc">화살표가 나오면 같은 방향을 빠르게! (12초)</span>
+        </button>
+        <button class="minigame-card minigame-card--rps" type="button" data-minigame="rps">
+          <span class="minigame-card__icon">✊✌️✋</span>
+          <span class="minigame-card__title">가위바위보</span>
+          <span class="minigame-card__desc">무엇을 낼까? 이기면 행복도가 쑥쑥!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미니게임: 나무열매 받기 -->
+  <div class="modal" id="modal-catch" hidden role="dialog" aria-modal="true" aria-labelledby="catch-title">
+    <div class="modal__card modal__card--arcade">
+      <header class="modal__head">
+        <h2 id="catch-title">🍎 나무열매 받기</h2>
+        <button class="icon-btn" data-close="modal-catch" type="button" aria-label="게임 닫기">✕</button>
+      </header>
+      <div class="arcade-hud">
+        <span class="arcade-hud__chip">🍎 점수 <b id="catch-score">0</b></span>
+        <span class="arcade-hud__chip" id="catch-lives" aria-label="남은 기회">❤️❤️❤️</span>
+        <div class="arcade-time"><i id="catch-timefill"></i></div>
+      </div>
+      <div class="arcade-arena catch-arena" id="catch-arena">
+        <div class="arcade-sky" aria-hidden="true"></div>
+        <div class="arcade-ground" aria-hidden="true"></div>
+        <div class="catch-items" id="catch-items" aria-hidden="true"></div>
+        <div class="catch-pet" id="catch-pet">
+          <span class="catch-pet__face" id="catch-face">😄</span>
+          <div class="catch-pet__img" id="catch-pet-img"></div>
+        </div>
+        <div class="arcade-flash" id="catch-flash" aria-hidden="true"></div>
+        <div class="arcade-result" id="catch-result" hidden>
+          <p class="arcade-result__title" id="catch-result-title"></p>
+          <p class="arcade-result__text" id="catch-result-text"></p>
+          <div class="arcade-result__btns">
+            <button class="btn btn--small btn--ghost" id="catch-retry" type="button">🔄 한 판 더</button>
+            <button class="btn btn--small btn--primary" id="catch-ok" type="button">좋아! ✨</button>
+          </div>
+        </div>
+      </div>
+      <p class="game-help"><b>◀ ▶</b> 버튼을 누르고 있거나 드래그·방향키로 움직여! 열매를 받고 돌·폭탄은 피해!</p>
+      <div class="arcade-controls">
+        <button class="arcade-pad" id="catch-left" type="button" aria-label="왼쪽으로 이동">◀</button>
+        <div class="arcade-combo" id="catch-combo">🔥 콤보 0</div>
+        <button class="arcade-pad" id="catch-right" type="button" aria-label="오른쪽으로 이동">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미니게임: 좌우 방향 맞추기 -->
+  <div class="modal" id="modal-direction" hidden role="dialog" aria-modal="true" aria-labelledby="dir-title">
+    <div class="modal__card modal__card--arcade">
+      <header class="modal__head">
+        <h2 id="dir-title">⬅️➡️ 좌우 방향 맞추기</h2>
+        <button class="icon-btn" data-close="modal-direction" type="button" aria-label="게임 닫기">✕</button>
+      </header>
+      <div class="arcade-hud">
+        <span class="arcade-hud__chip">🎯 점수 <b id="dir-score">0</b></span>
+        <span class="arcade-hud__chip">🔥 콤보 <b id="dir-combo">0</b></span>
+        <div class="arcade-time"><i id="dir-timefill"></i></div>
+      </div>
+      <div class="arcade-arena dir-arena" id="dir-arena">
+        <div class="arcade-sky" aria-hidden="true"></div>
+        <div class="arcade-ground" aria-hidden="true"></div>
+        <div class="dir-pet" id="dir-pet">
+          <span class="dir-pet__face" id="dir-pet-face">😊</span>
+          <div class="dir-pet__img" id="dir-pet-img"></div>
+        </div>
+        <div class="dir-prompt" id="dir-prompt">➡️</div>
+        <div class="dir-word" id="dir-word">오른쪽!</div>
+        <div class="dir-timer"><i id="dir-promptfill"></i></div>
+        <div class="dir-feedback" id="dir-feedback"></div>
+        <div class="arcade-flash" id="dir-flash" aria-hidden="true"></div>
+        <div class="arcade-result" id="dir-result" hidden>
+          <p class="arcade-result__title" id="dir-result-title"></p>
+          <p class="arcade-result__text" id="dir-result-text"></p>
+          <div class="arcade-result__btns">
+            <button class="btn btn--small btn--ghost" id="dir-retry" type="button">🔄 한 판 더</button>
+            <button class="btn btn--small btn--primary" id="dir-ok" type="button">좋아! ✨</button>
+          </div>
+        </div>
+      </div>
+      <p class="game-help">화살표가 나오면 <b>같은 방향</b> 버튼을 빠르게 눌러! (키보드 ← → 도 돼!)</p>
+      <div class="arcade-controls arcade-controls--dir">
+        <button class="arcade-pad arcade-pad--dir" id="dir-left" type="button">⬅️ 왼쪽</button>
+        <button class="arcade-pad arcade-pad--dir" id="dir-right" type="button">오른쪽 ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미니게임: 운동하기 (줄넘기) -->
+  <div class="modal" id="modal-exercise" hidden role="dialog" aria-modal="true" aria-labelledby="ex-title">
+    <div class="modal__card modal__card--arcade">
+      <header class="modal__head">
+        <h2 id="ex-title">🏃 줄넘기 운동!</h2>
+        <button class="icon-btn" data-close="modal-exercise" type="button" aria-label="운동 닫기">✕</button>
+      </header>
+      <div class="arcade-hud">
+        <span class="arcade-hud__chip">⚡ 체력 충전 <b id="ex-gauge-num">0</b>%</span>
+        <span class="arcade-hud__chip">🦘 <b id="ex-count">0</b>번</span>
+        <div class="arcade-time arcade-time--energy"><i id="ex-timefill"></i></div>
+      </div>
+      <div class="ex-arena" id="ex-arena">
+        <div class="ex-sky" aria-hidden="true"></div>
+        <div class="ex-hills" aria-hidden="true"></div>
+        <div class="ex-ground" aria-hidden="true"></div>
+        <svg class="ex-rope" viewBox="0 0 220 150" aria-hidden="true">
+          <path id="ex-rope-path" d="M18 128 C40 8 180 8 202 128" fill="none" stroke="#ff8a3d" stroke-width="6" stroke-linecap="round"/>
+          <path d="M18 128 L8 134 M202 128 L212 134" stroke="#7a4a1f" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        <div class="ex-fx" id="ex-fx" aria-hidden="true"></div>
+        <div class="ex-pet" id="ex-pet">
+          <span class="ex-sweat" aria-hidden="true">💧</span>
+          <div class="ex-pet__img" id="ex-pet-img"></div>
+        </div>
+        <div class="ex-feedback" id="ex-feedback"></div>
+        <div class="ex-gauge"><i id="ex-gauge-fill"></i></div>
+        <div class="arcade-flash" id="ex-flash" aria-hidden="true"></div>
+        <div class="arcade-result" id="ex-result" hidden>
+          <p class="arcade-result__title" id="ex-result-title"></p>
+          <p class="arcade-result__text" id="ex-result-text"></p>
+          <div class="arcade-result__btns">
+            <button class="btn btn--small btn--ghost" id="ex-retry" type="button">🔄 한 번 더!</button>
+            <button class="btn btn--small btn--primary" id="ex-ok" type="button">좋아! ✨</button>
+          </div>
+        </div>
+      </div>
+      <div class="ex-timing" aria-hidden="true">
+        <div class="ex-track">
+          <div class="ex-zone"></div>
+          <div class="ex-zone ex-zone--sweet"></div>
+          <div class="ex-marker" id="ex-marker"></div>
+        </div>
+      </div>
+      <p class="game-help">마커가 <b>초록 칸</b>에 들어올 때 <b>⬆️ 점프!</b>를 눌러! (스페이스·↑ 키도 돼!)</p>
+      <div class="arcade-controls">
+        <span class="arcade-combo ex-combo" id="ex-combo">🔥 콤보 0</span>
+        <button class="arcade-pad arcade-pad--jump" id="ex-jump" type="button">⬆️ 점프!</button>
+        <span class="arcade-combo ex-combo" id="ex-best">⭐ 최고 0</span>
+      </div>
     </div>
   </div>
 

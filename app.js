@@ -1,11 +1,14 @@
 /* ==========================================================
-   포켓 다마고치 · PokéTamagotchi  (v2)
+   포켓 다마고치 · PokéTamagotchi  (v3)
    알 선택 → 부화 → 진화 → 보관함 → 새 알
    · 4가지 실시간 상태 게이지(포만감·행복도·청결도·체력) + 성장도(EXP/하트)
    · 시간 경과(온라인 1초 틱 / 오프라인 경과 일부 반영) + 돌발 이벤트
-     (배고픔 · 응가 · 심심함 · 졸림/재우기 · 컨디션 저하/치료)
+     (배고픔 · 응가 · 심심함 · 체력 저하 · 컨디션 저하/치료)
+   · 낮 초원 / 밤(별·달·반딧불이) 초원 자연 배경
    · 상태·케어에 따른 표정 배지 · 말풍선 · 이펙트 · 전용 모션
-   · 단계별 맞춤 메뉴 (알: 온기/닦기/노래/토닥 · 포켓몬: 밥/놀이(가위바위보)/씻기/훈련)
+   · 단계별 맞춤 메뉴 (알: 온기/닦기/노래/토닥 · 포켓몬: 밥/놀이(고전 미니게임)/씻기/운동(줄넘기))
+   · 놀아주기: 나무열매 받기 · 좌우 방향 맞추기 · 가위바위보
+   · 체력 회복: 🌙 재우기 대신 🏃 운동하기(줄넘기 미니게임)
    · localStorage 'poketama.v1' 하위 호환 + JSON 백업/복원
    ========================================================== */
 (function () {
@@ -235,8 +238,8 @@
       { id: 'play', kind: 'play', label: '놀아주기', emoji: '🧸', anim: 'anim-play', sound: 'play', fx: ['🧸', '⭐', '💫'], lines: [] },
       { id: 'bath', kind: 'bath', label: '씻기기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
         lines: ['뽀글뽀글 거품 목욕! 깨끗해졌어!', '첨벙첨벙~ 물놀이가 즐거워!', '반짝반짝! 냄새도 좋아졌네~'] },
-      { id: 'train', kind: 'train', label: '훈련하기', emoji: '🎯', anim: 'anim-train', sound: 'train', fx: ['⚡', '💥', '✨'],
-        lines: ['한 번 더! 점점 능숙해지고 있어!', '집중! 멋진 자세야!', '훈련 성공! 한 뼘 더 강해졌어!'] }
+      { id: 'train', kind: 'train', label: '운동하기', emoji: '🏃', anim: 'anim-exercise', sound: 'train', fx: ['💦', '💪', '✨'],
+        lines: ['운동 끝! 체력이 펄펄 솟았어!', '후아~ 상쾌해! 힘이 넘쳐!'] }
     ],
     2: [
       { id: 'feed', kind: 'feed', label: '밥 주기', emoji: '🍎', anim: 'anim-feed', sound: 'feed', fx: ['🍎', '😋', '✨'],
@@ -244,8 +247,8 @@
       { id: 'play', kind: 'play', label: '놀아주기', emoji: '⚽', anim: 'anim-play', sound: 'play', fx: ['⚽', '💫', '⭐'], lines: [] },
       { id: 'bath', kind: 'bath', label: '목욕시키기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
         lines: ['뽀글뽀글 거품 목욕! 깨끗해졌어!', '첨벙첨벙~ 물놀이가 즐거워!', '반짝반짝! 냄새도 좋아졌네~'] },
-      { id: 'train', kind: 'train', label: '기술 연습', emoji: '⚡', anim: 'anim-train', sound: 'train', fx: ['⚡', '💥', '✨'],
-        lines: ['필살기 연습 중! 멋진 자세야!', '앗차차~ 점점 능숙해지고 있어!', '기술이 한 뼘 더 강해졌어!'] }
+      { id: 'train', kind: 'train', label: '운동하기', emoji: '🏃', anim: 'anim-exercise', sound: 'train', fx: ['💦', '💪', '✨'],
+        lines: ['운동 끝! 체력이 펄펄 솟았어!', '후아~ 상쾌해! 힘이 넘쳐!'] }
     ],
     3: [
       { id: 'feed', kind: 'feed', label: '맛있는 밥', emoji: '🍖', anim: 'anim-feed', sound: 'feed', fx: ['🍖', '😋', '💛'],
@@ -253,14 +256,14 @@
       { id: 'play', kind: 'play', label: '함께 놀기', emoji: '🎮', anim: 'anim-play', sound: 'play', fx: ['🎮', '⭐', '💫'], lines: [] },
       { id: 'bath', kind: 'bath', label: '씻기기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
         lines: ['뽀글뽀글 거품 목욕! 깨끗해졌어!', '첨벙첨벙~ 물놀이가 즐거워!', '반짝반짝! 냄새도 좋아졌네~'] },
-      { id: 'train', kind: 'train', label: '필살기 연습', emoji: '💥', anim: 'anim-train', sound: 'train', fx: ['💥', '⚡', '🌟'],
-        lines: ['쾅! 필살기가 완성됐어!', '우와~ 엄청난 기술이야!', '더 강해지고 싶은가 봐!'] }
+      { id: 'train', kind: 'train', label: '운동하기', emoji: '🏃', anim: 'anim-exercise', sound: 'train', fx: ['💦', '💪', '✨'],
+        lines: ['운동 끝! 체력이 펄펄 솟았어!', '후아~ 상쾌해! 힘이 넘쳐!'] }
     ]
   };
 
   var ANIM_CLASSES = [
     'anim-wiggle', 'anim-warm', 'anim-read', 'anim-pat', 'anim-feed',
-    'anim-play', 'anim-song', 'anim-train', 'anim-bath', 'anim-hug', 'idle-walk'
+    'anim-play', 'anim-song', 'anim-train', 'anim-bath', 'anim-hug', 'anim-exercise', 'idle-walk'
   ];
 
   /* ---------- 4. 상태 & 저장 (v1 하위 호환 마이그레이션) ---------- */
@@ -366,7 +369,7 @@
       storedAt: typeof p.storedAt === 'number' && isFinite(p.storedAt) ? p.storedAt : null,
       graduated: graduated,
       stats: sanitizeStats(p.stats, stage, legacyHearts),
-      asleep: stage > 0 && !!p.asleep,
+      asleep: false, /* v3: 재우기는 없어지고 운동 미니게임으로 체력을 채운다 → 잠든 상태는 항상 해제 */
       sick: stage > 0 && !!p.sick,
       poops: stage > 0 ? toInt(p.poops, 0, 0, 3) : 0,
       digest: stage > 0 ? toInt(p.digest, 0, 0, 9) : 0,
@@ -473,6 +476,11 @@
       treat: { wave: 'triangle', vol: 0.1, notes: [[659, 0.08], [784, 0.08], [988, 0.14]] },
       call: { wave: 'square', vol: 0.05, notes: [[880, 0.06], [660, 0.1]] },
       poop: { wave: 'square', vol: 0.05, notes: [[196, 0.06], [165, 0.09]] },
+      jump: { wave: 'square', vol: 0.06, notes: [[523, 0.04], [784, 0.07]] },
+      perfect: { wave: 'square', vol: 0.07, notes: [[784, 0.05], [988, 0.05], [1319, 0.11]] },
+      good: { wave: 'triangle', vol: 0.08, notes: [[659, 0.06], [880, 0.09]] },
+      missSfx: { wave: 'sawtooth', vol: 0.05, notes: [[220, 0.08], [165, 0.12]] },
+      charge: { wave: 'triangle', vol: 0.09, notes: [[440, 0.08], [554, 0.08], [659, 0.12], [880, 0.2]] },
       gameWin: { wave: 'square', vol: 0.07, notes: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.16]] },
       gameDraw: { wave: 'triangle', vol: 0.08, notes: [[523, 0.08], [523, 0.08], [392, 0.14]] },
       gameLose: { wave: 'triangle', vol: 0.08, notes: [[392, 0.1], [330, 0.16]] },
@@ -600,10 +608,10 @@
 
   function stageReq(pet) {
     if (pet.stage <= 0) return { th: 0, train: 0, trainLabel: '', keys: [] };
-    /* 1→2: 충분한 돌봄(포만·행복·청결)과 훈련 2회 / 2→최종: 4가지 상태 55↑ + 기술 연습 3회 / 졸업: 4가지 60↑ */
-    if (pet.stage === 1) return { th: 50, train: 2, trainLabel: '훈련', keys: ['fullness', 'happiness', 'clean'] };
-    if (pet.stage === 2) return { th: 55, train: 3, trainLabel: '기술 연습', keys: STAT_KEYS.slice() };
-    return { th: 60, train: 0, trainLabel: '기술 연습', keys: STAT_KEYS.slice() };
+    /* 1→2: 충분한 돌봄(포만·행복·청결)과 운동 2회 / 2→최종: 4가지 상태 55↑ + 운동 3회 / 졸업: 4가지 60↑ */
+    if (pet.stage === 1) return { th: 50, train: 2, trainLabel: '운동', keys: ['fullness', 'happiness', 'clean'] };
+    if (pet.stage === 2) return { th: 55, train: 3, trainLabel: '운동', keys: STAT_KEYS.slice() };
+    return { th: 60, train: 0, trainLabel: '운동', keys: STAT_KEYS.slice() };
   }
 
   function reqMet(pet) {
@@ -628,19 +636,17 @@
       return {
         hungry: pet.stats.fullness < 22,
         bored: pet.stats.happiness < 22,
-        sleepy: false,
+        tired: false,
         dirty: pet.stats.clean < 22,
-        sick: false,
-        asleep: false
+        sick: false
       };
     }
     return {
       hungry: pet.stats.fullness < 30,
       bored: pet.stats.happiness < 30,
-      sleepy: pet.stats.energy < 28,
+      tired: pet.stats.energy < 28,
       dirty: pet.stats.clean < 30,
-      sick: !!pet.sick,
-      asleep: !!pet.asleep
+      sick: !!pet.sick
     };
   }
 
@@ -648,11 +654,10 @@
     if (pet.stage <= 0) {
       return pick(['두근두근! 언제 깨어날까?', '알을 쓰담쓰담 돌봐 주면 부화해!', '안녕! 내 이름은 ' + pet.name + '!']);
     }
-    if (pet.asleep) return '쿨쿨... 💤';
     if (pet.sick) return '앗~ 몸이 안 좋아... 💊 치료해 줘!';
     if (pet.stats.fullness < 30) return '배고파~ 밥 주세요! 🍚';
     if (pet.stats.clean < 30) return '으~ 냄새난다! 씻겨 줘! 🛁';
-    if (pet.stats.energy < 28) return '하아암... 졸려 🥱';
+    if (pet.stats.energy < 28) return '체력이 부족해~ 🏃 운동하자!';
     if (pet.stats.happiness < 30) return '심심해~ 같이 놀아 줘! 🧸';
     if (pet.stage === 3 && pet.graduated) return pet.name + ', 오늘도 함께해 줘서 고마워! 💖';
     if (pet.stats.fullness > 70 && pet.stats.happiness > 70) {
@@ -935,7 +940,7 @@
       btns[i].classList.toggle('is-locked', !!locked);
       btns[i].disabled = !!locked;
     }
-    ['btn-store', 'btn-new-egg-2', 'btn-lamp', 'btn-treat'].forEach(function (id) {
+    ['btn-store', 'btn-new-egg-2', 'btn-treat'].forEach(function (id) {
       var el = byId(id);
       if (el) el.disabled = !!locked;
     });
@@ -1018,14 +1023,19 @@
 
   function deriveMood(cur) {
     if (!cur || cur.stage <= 0) return '🥚';
-    if (cur.asleep) return '😴';
     if (cur.sick) return '🤒';
     if (cur.stats.clean < 30) return '😖';
     if (cur.stats.fullness < 30) return '😢';
-    if (cur.stats.energy < 26) return '🥱';
+    if (cur.stats.energy < 26) return '🥵';
     if (cur.stats.happiness < 32) return '😐';
     if (cur.stats.fullness >= 70 && cur.stats.happiness >= 70 && cur.stats.clean >= 70 && cur.stats.energy >= 60) return '😊';
     return '🙂';
+  }
+
+  /* 기기 시각 기준 밤(19시~06시)에는 별·달·반딧불이 어린 밤 초원으로 바뀐다 */
+  function isNightTime() {
+    var h = new Date().getHours();
+    return h >= 19 || h < 6;
   }
 
   function updateMood(cur) {
@@ -1092,19 +1102,20 @@
     updateGoalHint(cur);
 
     var scr = byId('pet-screen');
-    scr.classList.toggle('is-night', !!cur.asleep);
+    var nightNow = isNightTime();
+    scr.classList.toggle('is-night', nightNow);
+    document.body.classList.toggle('is-night-time', nightNow);
     scr.classList.toggle('is-sick', !isEgg && !!cur.sick);
     scr.classList.toggle('is-dirty', !isEgg && (cur.stats.clean < 30 || (cur.poops || 0) >= 2));
     scr.classList.toggle('is-hungry', flags.hungry);
-    scr.classList.toggle('is-sleepy', !isEgg && flags.sleepy && !cur.asleep);
+    scr.classList.toggle('is-tired', !isEgg && flags.tired);
     scr.classList.toggle('is-bored', !isEgg && flags.bored);
 
-    var lamp = byId('btn-lamp');
-    lamp.hidden = isEgg;
-    lamp.textContent = cur.asleep ? '☀️ 깨우기' : '🌙 재우기';
-    lamp.setAttribute('aria-label', cur.asleep ? '깨우기' : '재우기');
-
     byId('btn-treat').hidden = !(!isEgg && cur.sick);
+
+    /* 체력이 부족하면 4번째 버튼(🏃 운동하기)이 반짝이며 체력 충전을 알려 준다 */
+    var trainTry = document.querySelector('#care-grid .care-btn[data-care="train"]');
+    if (trainTry) trainTry.classList.toggle('is-charge', !isEgg && cur.stats.energy < 45);
 
     var badge = byId('mood-badge');
     badge.hidden = isEgg;
@@ -1112,8 +1123,6 @@
 
     renderPoops(cur);
     renderStink(cur);
-
-    byId('care-grid').classList.toggle('is-sleeping', !!cur.asleep);
 
     var meta = byId('pet-meta');
     if (isEgg) {
@@ -1178,27 +1187,21 @@
     var capped = Math.min(sec, maxSec);
     var eff = capped * (offline ? 0.2 : 1);
     var eggFactor = pet.stage <= 0 ? 0.35 : 1;
-    var decay = pet.asleep
-      ? { fullness: 0.04, happiness: 0.02, clean: 0.02, energy: 0 }
-      : {
-        fullness: 0.22,
-        happiness: 0.16 + (pet.sick ? 0.05 : 0),
-        clean: 0.15 + 0.05 * (pet.poops || 0),
-        energy: 0.14
-      };
+    var decay = {
+      fullness: 0.22,
+      happiness: 0.16 + (pet.sick ? 0.05 : 0),
+      clean: 0.15 + 0.05 * (pet.poops || 0),
+      energy: 0.14
+    };
     for (var i = 0; i < STAT_KEYS.length; i++) {
       var k = STAT_KEYS[i];
       var curVal = pet.stats[k];
       /* 오프라인일 때는 25 밑으로는 떨어지지 않게 해서 돌아왔을 때 너무 망가지지 않게 한다 */
       var floor = offline ? Math.min(25, curVal) : STAT_FLOOR;
-      if (k === 'energy' && pet.asleep) {
-        pet.stats.energy = clamp(curVal + 1.8 * eff, 0, 100);
-      } else {
-        pet.stats[k] = clamp(curVal - decay[k] * eff * eggFactor, floor, 100);
-      }
+      pet.stats[k] = clamp(curVal - decay[k] * eff * eggFactor, floor, 100);
     }
 
-    if (pet.stage > 0 && !pet.asleep) {
+    if (pet.stage > 0) {
       if (!pet.sick && (pet.stats.clean <= 18 || pet.stats.fullness <= 10)) pet.sick = true;
       if (!offline && pet.poops < 3 && pet.stats.fullness > 55 && Math.random() < 0.012 * capped) {
         addPoop(pet);
@@ -1220,8 +1223,8 @@
     } else if (after.dirty && !before.dirty) {
       setSpeech(pick(['으~ 냄새난다! 씻겨 줘! 🛁', '몸이 찝찝해~ 씻고 싶어!']), true);
       Sound.play('call');
-    } else if (after.sleepy && !before.sleepy) {
-      setSpeech(pick(['하아암... 너무 졸려 🥱', '눈이 스르르... 🌙 재워 줄래?']), true);
+    } else if (after.tired && !before.tired) {
+      setSpeech(pick(['기운이 딸려~ 🏃 운동해서 체력을 채우자!', '체력이 부족해! 🏃 운동하기로 기운을 충전!']), true);
       Sound.play('call');
     } else if (after.bored && !before.bored) {
       setSpeech(pick(['심심해~ 같이 놀아 줘! 🧸', '따분해~ 놀아 줄 사람 없나?']), true);
@@ -1240,16 +1243,6 @@
     var after = flagsOf(cur);
     handleFlagChanges(before, after);
 
-    if (cur.asleep && cur.stats.energy >= 99.5) {
-      cur.asleep = false;
-      if (isCareActive()) {
-        setSpeech('☀️ 잘 잤어! 기운이 펄펄~ 이제 놀자!', true);
-        setMood('😊');
-        Sound.play('wake');
-      }
-    } else if (cur.asleep && isCareActive() && Math.random() < 0.6) {
-      spawnFx(['💤'], 1);
-    }
     saveState();
     if (isCareActive()) {
       updateDynamic();
@@ -1260,7 +1253,7 @@
   function idleChatter() {
     if (!isCareActive() || isModalOpen() || isEvolving) return;
     var cur = state.current;
-    if (!cur || cur.asleep) return;
+    if (!cur) return;
     var now = Date.now();
     if (now - lastActionAt < 3500 || now - lastSpeechAt < 5000) return;
     var line;
@@ -1273,7 +1266,7 @@
     } else if (cur.stats.clean < 30) {
       line = '으~ 냄새나! 씻겨 줘! 🛁';
     } else if (cur.stats.energy < 28) {
-      line = '하아암... 졸려 🥱 재워 줘!';
+      line = '체력이 부족해~ 🏃 운동하기로 기운을 채우자!';
     } else if (cur.stats.happiness < 30) {
       line = '심심해~ 같이 놀아 줘! 🧸';
     } else if (cur.stage === 3 && cur.graduated) {
@@ -1291,7 +1284,7 @@
   function idleWalkMaybe() {
     if (!isCareActive() || isModalOpen() || isEvolving) return;
     var cur = state.current;
-    if (!cur || cur.stage <= 0 || cur.asleep) return;
+    if (!cur || cur.stage <= 0) return;
     if (Date.now() < animBusyUntil) return;
     if (Math.random() < 0.5) {
       var holder = byId('pet-holder');
@@ -1313,15 +1306,10 @@
       doEggCare(care, cur);
       return;
     }
-    if (cur.asleep) {
-      toast('쿨쿨~ 자는 중이야. ☀️ 깨우기를 눌러 줘!');
-      Sound.play('error');
-      return;
-    }
     if (care.kind === 'feed') doFeed(cur, care);
-    else if (care.kind === 'play') openGame();
+    else if (care.kind === 'play') openPlayMenu();
     else if (care.kind === 'bath') doBath(cur, care);
-    else if (care.kind === 'train') doTrain(cur, care);
+    else if (care.kind === 'train') openExercise();
   }
 
   function doEggCare(care, cur) {
@@ -1431,32 +1419,6 @@
     maybeAutoEvolve();
   }
 
-  function doTrain(cur, care) {
-    if (cur.stats.energy < 14) {
-      Sound.play('error');
-      setSpeech('너무 졸려서 연습이 안 돼~ 😴 재워 주면 기운이 날 거야!', true);
-      setMood('🥱');
-      lastActionAt = Date.now();
-      updateDynamic();
-      return;
-    }
-    cur.stats.energy = clamp(cur.stats.energy - 8, 0, 100);
-    cur.stats.happiness = clamp(cur.stats.happiness + 4, 0, 100);
-    cur.trainCount = (cur.trainCount || 0) + 1;
-    markCare(cur, care.id);
-    addExp(cur, 14);
-    Sound.play(care.sound);
-    playAnim(care.anim);
-    spawnFx(care.fx, 6);
-    setSpeech(pick(care.lines), true);
-    setMood('😤');
-    lastActionAt = Date.now();
-    saveState();
-    renderHearts(-1);
-    updateDynamic();
-    maybeAutoEvolve();
-  }
-
   function doTreat() {
     if (isEvolving) return;
     var cur = state.current;
@@ -1480,28 +1442,39 @@
     maybeAutoEvolve();
   }
 
-  function toggleSleep() {
-    if (isEvolving) return;
+  /* ---------- 13. 미니게임: 선택 · 가위바위보 ---------- */
+  var pendingGameReaction = null;
+
+  function finishGameReturn() {
     var cur = state.current;
-    if (!cur || cur.stage <= 0) return;
-    if (isModalOpen()) return;
-    if (cur.asleep) {
-      cur.asleep = false;
-      Sound.play('wake');
-      setSpeech(pick(['☀️ 잘 잤어! 기운이 펄펄~', '으앙~ 잘 잤다! 이제 놀자!']), true);
-      setMood('😊');
-      lastActionAt = Date.now();
-    } else {
-      cur.asleep = true;
-      Sound.play('sleep');
-      setSpeech(pick(['쿨쿨... 💤', '안녕~ 꿈나라로 갈게!']), true);
-      lastActionAt = Date.now();
+    var react = pendingGameReaction;
+    pendingGameReaction = null;
+    if (!react || !cur) {
+      if (cur && isCareActive()) updateDynamic();
+      return;
     }
-    saveState();
+    playAnim(react.anim || 'anim-play');
+    spawnFx(react.fx || ['🎵', '⭐', '💫'], 6);
+    setSpeech(react.line, true);
+    setMood(react.mood || '😆', 2600);
+    lastActionAt = Date.now();
     updateDynamic();
+    maybeAutoEvolve();
   }
 
-  /* ---------- 13. 미니게임: 가위바위보 ---------- */
+  function openPlayMenu() {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (isModalOpen()) return;
+    Sound.play('click');
+    openModal('modal-games');
+  }
+
+  function closePlayMenu() {
+    closeModal('modal-games');
+    Sound.play('click');
+  }
+
   var RPS = {
     rock: { emoji: '✊', label: '바위', beats: 'scissors' },
     scissors: { emoji: '✌️', label: '가위', beats: 'paper' },
@@ -1510,20 +1483,10 @@
   var game = { open: false, picked: false, result: null, lastLine: '' };
 
   function openGame() {
+    if (!byId('modal-games').hidden) closeModal('modal-games');
     var cur = state.current;
     if (!cur || isEvolving) return;
-    if (cur.asleep) {
-      toast('쿨쿨~ 자는 중이야. ☀️ 깨우기를 눌러 줘!');
-      Sound.play('error');
-      return;
-    }
-    if (cur.stats.energy < 12) {
-      Sound.play('error');
-      setMood('🥱');
-      setSpeech('너무 졸려서 놀 수가 없어~ 💤 재워 주면 기운이 날 거야!', true);
-      lastActionAt = Date.now();
-      return;
-    }
+    pendingGameReaction = null;
     game.open = true;
     game.picked = false;
     game.result = null;
@@ -1616,6 +1579,657 @@
       updateDynamic();
       maybeAutoEvolve();
     }
+  }
+
+  function petArtHtml() {
+    var cur = state.current;
+    var sp = speciesAt(cur);
+    if (!cur || !sp) return '';
+    return '<img class="pet-sprite" alt="' + escapeAttr(sp.name) + '" draggable="false" data-fallback="' +
+      spriteSrc(sp.dexId) + '" src="' + artworkSrc(sp.dexId) + '">';
+  }
+
+  function flashArena(id, cls) {
+    var el = byId(id);
+    if (!el) return;
+    el.className = 'arcade-flash';
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  /* ---------- 13-b. 미니게임: 나무열매 받기 ---------- */
+  var CATCH_TIME = 15;
+  var CATCH_BERRIES = ['🍎', '🍓', '🍇', '🍊', '🍒', '🍑', '🍐'];
+  var CATCH_HAZARDS = ['🪨', '💣'];
+  var catchG = null;
+  var catchSeq = 0;
+
+  function openCatchGame() {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (!byId('modal-games').hidden) closeModal('modal-games');
+    pendingGameReaction = null;
+    Sound.play('click');
+    byId('catch-pet-img').innerHTML = petArtHtml();
+    openModal('modal-catch');
+    startCatchGame();
+  }
+
+  function startCatchGame() {
+    catchSeq += 1;
+    clearTimeout(catchG && catchG.faceTimer);
+    if (catchG) {
+      catchG.running = false;
+      cancelAnimationFrame(catchG.raf);
+    }
+    byId('catch-items').innerHTML = '';
+    byId('catch-result').hidden = true;
+    byId('catch-face').textContent = '😄';
+    var petEl = byId('catch-pet');
+    petEl.classList.remove('is-hit', 'is-happy');
+    catchG = {
+      seq: catchSeq, running: true, finished: false, rewarded: false,
+      score: 0, lives: 3, combo: 0, maxCombo: 0,
+      timeLeft: CATCH_TIME, last: 0, raf: 0, faceTimer: null,
+      items: [], spawnIn: 0.35, spawnGap: 0.55,
+      petX: 50, keyLeft: false, keyRight: false, dragId: null
+    };
+    positionCatchPet();
+    updateCatchHud();
+    catchG.last = performance.now();
+    catchG.raf = requestAnimationFrame(catchFrame);
+  }
+
+  function positionCatchPet() {
+    var el = byId('catch-pet');
+    if (el && catchG) el.style.left = catchG.petX + '%';
+  }
+
+  function updateCatchHud() {
+    if (!catchG) return;
+    byId('catch-score').textContent = String(catchG.score);
+    var hearts = '';
+    for (var i = 0; i < 3; i++) hearts += i < catchG.lives ? '❤️' : '🤍';
+    byId('catch-lives').textContent = hearts;
+    byId('catch-combo').textContent = '🔥 콤보 ' + catchG.combo;
+    byId('catch-timefill').style.width = Math.max(0, (catchG.timeLeft / CATCH_TIME) * 100) + '%';
+  }
+
+  function spawnCatchItem() {
+    var g = catchG;
+    var elapsedRatio = 1 - g.timeLeft / CATCH_TIME;
+    var r = Math.random();
+    var hazardChance = 0.18 + elapsedRatio * 0.14;
+    var kind, emoji;
+    if (r < hazardChance) {
+      kind = 'hazard';
+      emoji = pick(CATCH_HAZARDS);
+    } else if (r < hazardChance + 0.1) {
+      kind = 'gold';
+      emoji = '🌟';
+    } else {
+      kind = 'berry';
+      emoji = pick(CATCH_BERRIES);
+    }
+    var el = document.createElement('span');
+    el.className = 'catch-item catch-item--' + kind;
+    el.textContent = emoji;
+    var x = 10 + Math.random() * 80;
+    el.style.left = x + '%';
+    el.style.top = '-8%';
+    byId('catch-items').appendChild(el);
+    g.items.push({
+      el: el, kind: kind, x: x, y: -8,
+      vy: (kind === 'gold' ? 34 : 30) + Math.random() * 16 + elapsedRatio * 12
+    });
+    g.spawnGap = Math.max(0.36, 0.58 - elapsedRatio * 0.18);
+  }
+
+  function removeCatchItem(g, idx) {
+    var it = g.items[idx];
+    if (it && it.el && it.el.parentNode) it.el.parentNode.removeChild(it.el);
+    g.items.splice(idx, 1);
+  }
+
+  function catchPop(text, x, y, cls) {
+    var layer = byId('catch-items');
+    var s = document.createElement('span');
+    s.className = 'catch-pop ' + (cls || '');
+    s.textContent = text;
+    s.style.left = x + '%';
+    s.style.top = Math.min(86, y) + '%';
+    layer.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 680);
+  }
+
+  function catchFrame(now) {
+    var g = catchG;
+    if (!g || !g.running || g.finished) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - g.last) / 1000));
+    g.last = now;
+
+    var dir = (g.keyRight ? 1 : 0) - (g.keyLeft ? 1 : 0);
+    if (dir !== 0) {
+      g.petX = clamp(g.petX + dir * 82 * dt, 10, 90);
+      positionCatchPet();
+    }
+
+    g.timeLeft -= dt;
+    if (g.timeLeft <= 0) {
+      g.timeLeft = 0;
+      updateCatchHud();
+      endCatchGame('time');
+      return;
+    }
+
+    g.spawnIn -= dt;
+    if (g.spawnIn <= 0) {
+      spawnCatchItem();
+      g.spawnIn = g.spawnGap;
+    }
+
+    var CATCH_LINE = 83;
+    for (var i = g.items.length - 1; i >= 0; i--) {
+      var it = g.items[i];
+      it.y += it.vy * dt;
+      it.el.style.top = it.y + '%';
+      if (it.y >= CATCH_LINE - 6 && it.y <= CATCH_LINE + 7) {
+        var near = Math.abs(it.x - g.petX) <= 11;
+        if (near) {
+          if (it.kind === 'hazard') {
+            g.lives -= 1;
+            g.combo = 0;
+            catchPop('💥', it.x, it.y, 'is-bad');
+            flashArena('catch-flash', 'is-bad');
+            byId('catch-face').textContent = '😵';
+            var petEl = byId('catch-pet');
+            petEl.classList.remove('is-hit'); void petEl.offsetWidth; petEl.classList.add('is-hit');
+            Sound.play('missSfx');
+            clearTimeout(g.faceTimer);
+            g.faceTimer = setTimeout(function () {
+              if (catchG === g && !g.finished) byId('catch-face').textContent = '😄';
+            }, 620);
+            removeCatchItem(g, i);
+            updateCatchHud();
+            if (g.lives <= 0) { endCatchGame('ko'); return; }
+            continue;
+          }
+          var gain = it.kind === 'gold' ? 3 : 1;
+          g.combo += 1;
+          g.maxCombo = Math.max(g.maxCombo, g.combo);
+          if (g.combo > 0 && g.combo % 5 === 0) gain += 1;
+          g.score += gain;
+          catchPop('+' + gain + (it.kind === 'gold' ? ' ⭐' : ''), it.x, it.y, it.kind === 'gold' ? 'is-gold' : 'is-good');
+          byId('catch-face').textContent = it.kind === 'gold' ? '🤩' : '😋';
+          var petEl2 = byId('catch-pet');
+          petEl2.classList.remove('is-happy'); void petEl2.offsetWidth; petEl2.classList.add('is-happy');
+          if (it.kind === 'gold') flashArena('catch-flash', 'is-gold');
+          Sound.play(it.kind === 'gold' ? 'heart' : 'pop');
+          clearTimeout(g.faceTimer);
+          g.faceTimer = setTimeout(function () {
+            if (catchG === g && !g.finished) byId('catch-face').textContent = '😄';
+          }, 420);
+          removeCatchItem(g, i);
+          updateCatchHud();
+          continue;
+        }
+      }
+      if (it.y > 108) {
+        if (it.kind === 'berry') g.combo = 0;
+        removeCatchItem(g, i);
+      }
+    }
+    updateCatchHud();
+    g.raf = requestAnimationFrame(catchFrame);
+  }
+
+  function endCatchGame(reason) {
+    var g = catchG;
+    if (!g || g.finished) return;
+    g.finished = true;
+    g.running = false;
+    cancelAnimationFrame(g.raf);
+    var cur = state.current;
+    var score = g.score;
+    var hap = clamp(8 + score * 2, 8, 28);
+    var exp = clamp(6 + score * 2, 6, 24);
+    if (cur && !g.rewarded) {
+      g.rewarded = true;
+      cur.stats.happiness = clamp(cur.stats.happiness + hap, 0, 100);
+      cur.stats.energy = clamp(cur.stats.energy - 4, 0, 100);
+      markCare(cur, 'play');
+      addExp(cur, exp);
+      saveState();
+      renderHearts(-1);
+      updateDynamic();
+    }
+    var title;
+    if (reason === 'ko') title = '💥 앗! 부딪혀서 그만!';
+    else if (score >= 15) title = '🌟 최고의 열매 사냥꾼!';
+    else if (score >= 8) title = '🎉 열매를 듬뿍 모았어!';
+    else title = '🍎 열매를 모았어!';
+    byId('catch-result-title').textContent = title;
+    byId('catch-result-text').textContent = '점수 ' + score + '점! (행복도 +' + hap + ' · 성장도 +' + exp + ')';
+    byId('catch-result').hidden = false;
+    pendingGameReaction = {
+      anim: 'anim-play', fx: ['🍎', '⭐', '💫'], mood: '😆',
+      line: pick(['열매를 많이 받아서 신나! 🍎', '열매 사냥 성공! 다음에 또 하자!'])
+    };
+    Sound.play(reason === 'ko' ? 'gameLose' : 'gameWin');
+  }
+
+  function closeCatchGame() {
+    if (catchG) {
+      catchG.running = false;
+      cancelAnimationFrame(catchG.raf);
+      clearTimeout(catchG.faceTimer);
+    }
+    catchG = null;
+    byId('catch-items').innerHTML = '';
+    byId('catch-result').hidden = true;
+    closeModal('modal-catch');
+    Sound.play('click');
+    finishGameReturn();
+  }
+
+  /* ---------- 13-c. 미니게임: 좌우 방향 맞추기 ---------- */
+  var DIR_TIME = 12;
+  var dirG = null;
+  var dirSeq = 0;
+
+  function openDirectionGame() {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (!byId('modal-games').hidden) closeModal('modal-games');
+    pendingGameReaction = null;
+    Sound.play('click');
+    byId('dir-pet-img').innerHTML = petArtHtml();
+    openModal('modal-direction');
+    startDirectionGame();
+  }
+
+  function startDirectionGame() {
+    dirSeq += 1;
+    byId('dir-result').hidden = true;
+    byId('dir-feedback').textContent = '';
+    byId('dir-feedback').className = 'dir-feedback';
+    var pet = byId('dir-pet');
+    pet.classList.remove('is-hop');
+    pet.style.transform = 'translateX(0px)';
+    byId('dir-pet-face').textContent = '😊';
+    byId('dir-prompt').textContent = '❔';
+    byId('dir-word').textContent = '준비...';
+    byId('dir-promptfill').style.width = '100%';
+    var arena = byId('dir-arena');
+    arena.classList.remove('is-left', 'is-right');
+    dirG = {
+      seq: dirSeq, running: true, finished: false, rewarded: false,
+      score: 0, combo: 0, maxCombo: 0, wrong: 0,
+      timeLeft: DIR_TIME, last: 0, raf: 0,
+      phase: 'gap', gapLeft: 420, promptLeft: 0, windowMs: 1500,
+      dir: null, lastDir: null, sameCount: 0
+    };
+    updateDirHud();
+    dirG.last = performance.now();
+    dirG.raf = requestAnimationFrame(dirFrame);
+  }
+
+  function updateDirHud() {
+    var g = dirG;
+    if (!g) return;
+    byId('dir-score').textContent = String(g.score);
+    byId('dir-combo').textContent = String(g.combo);
+    byId('dir-timefill').style.width = Math.max(0, (g.timeLeft / DIR_TIME) * 100) + '%';
+  }
+
+  function nextDirectionPrompt() {
+    var g = dirG;
+    var d = Math.random() < 0.5 ? 'left' : 'right';
+    if (d === g.lastDir && g.sameCount >= 2) d = d === 'left' ? 'right' : 'left';
+    g.sameCount = d === g.lastDir ? g.sameCount + 1 : 1;
+    g.lastDir = d;
+    g.dir = d;
+    var elapsed = DIR_TIME - g.timeLeft;
+    g.windowMs = clamp(1550 - elapsed * 55, 850, 1550);
+    g.promptLeft = g.windowMs;
+    g.phase = 'ask';
+    byId('dir-pet-face').textContent = '😊';
+    var arrow = byId('dir-prompt');
+    arrow.textContent = d === 'left' ? '⬅️' : '➡️';
+    arrow.classList.remove('is-pop'); void arrow.offsetWidth; arrow.classList.add('is-pop');
+    byId('dir-word').textContent = d === 'left' ? '왼쪽!' : '오른쪽!';
+    var arena = byId('dir-arena');
+    arena.classList.toggle('is-left', d === 'left');
+    arena.classList.toggle('is-right', d === 'right');
+  }
+
+  function showDirFeedback(text, cls) {
+    var el = byId('dir-feedback');
+    el.textContent = text;
+    el.className = 'dir-feedback ' + (cls || '');
+    void el.offsetWidth;
+    el.classList.add('is-show');
+    clearTimeout(showDirFeedback._t);
+    showDirFeedback._t = setTimeout(function () { if (el) el.classList.remove('is-show'); }, 620);
+  }
+
+  function answerDirection(dir) {
+    var g = dirG;
+    if (!g || !g.running || g.finished || g.phase !== 'ask') return;
+    var pet = byId('dir-pet');
+    if (dir === g.dir) {
+      g.score += 1;
+      g.combo += 1;
+      g.maxCombo = Math.max(g.maxCombo, g.combo);
+      showDirFeedback(pick(['정확! ⚡', '딱 맞았어! ✨', '굿! 👍']), 'is-good');
+      byId('dir-pet-face').textContent = '😆';
+      pet.classList.remove('is-hop'); void pet.offsetWidth; pet.classList.add('is-hop');
+      pet.style.transform = dir === 'left' ? 'translateX(-64px)' : 'translateX(64px)';
+      Sound.play('good');
+      g.phase = 'gap';
+      g.gapLeft = 170;
+    } else {
+      g.combo = 0;
+      g.wrong += 1;
+      showDirFeedback('앗! 반대였어! 😵', 'is-bad');
+      byId('dir-pet-face').textContent = '😵';
+      pet.classList.remove('is-hop'); void pet.offsetWidth; pet.classList.add('is-hop');
+      Sound.play('missSfx');
+      g.phase = 'gap';
+      g.gapLeft = 340;
+    }
+    updateDirHud();
+  }
+
+  function dirFrame(now) {
+    var g = dirG;
+    if (!g || !g.running || g.finished) return;
+    var dt = Math.min(60, Math.max(1, now - g.last));
+    g.last = now;
+    g.timeLeft -= dt / 1000;
+    if (g.timeLeft <= 0) {
+      g.timeLeft = 0;
+      updateDirHud();
+      endDirectionGame();
+      return;
+    }
+    if (g.phase === 'gap') {
+      g.gapLeft -= dt;
+      if (g.gapLeft <= 0) nextDirectionPrompt();
+    } else {
+      g.promptLeft -= dt;
+      var pct = clamp(g.promptLeft / g.windowMs, 0, 1);
+      byId('dir-promptfill').style.width = (pct * 100) + '%';
+      if (g.promptLeft <= 0) {
+        g.combo = 0;
+        g.wrong += 1;
+        showDirFeedback('놓쳤다! 😅', 'is-bad');
+        byId('dir-pet-face').textContent = '😅';
+        Sound.play('missSfx');
+        g.phase = 'gap';
+        g.gapLeft = 300;
+        updateDirHud();
+      }
+    }
+    g.raf = requestAnimationFrame(dirFrame);
+  }
+
+  function endDirectionGame() {
+    var g = dirG;
+    if (!g || g.finished) return;
+    g.finished = true;
+    g.running = false;
+    cancelAnimationFrame(g.raf);
+    var cur = state.current;
+    var score = g.score;
+    var hap = clamp(8 + score * 2, 8, 26);
+    var exp = clamp(6 + score * 2, 6, 22);
+    if (cur && !g.rewarded) {
+      g.rewarded = true;
+      cur.stats.happiness = clamp(cur.stats.happiness + hap, 0, 100);
+      cur.stats.energy = clamp(cur.stats.energy - 4, 0, 100);
+      markCare(cur, 'play');
+      addExp(cur, exp);
+      saveState();
+      renderHearts(-1);
+      updateDynamic();
+    }
+    var title;
+    if (score >= 16) title = '🌟 방향 천재!';
+    else if (score >= 10) title = '🎉 멋진 집중력!';
+    else if (score >= 5) title = '👍 좋았어!';
+    else title = '💪 다음엔 더 잘할 수 있어!';
+    byId('dir-result-title').textContent = title;
+    byId('dir-result-text').textContent = '정확하게 ' + score + '번! (행복도 +' + hap + ' · 성장도 +' + exp + ')';
+    byId('dir-result').hidden = false;
+    byId('dir-prompt').textContent = '🎉';
+    byId('dir-word').textContent = '끝!';
+    byId('dir-promptfill').style.width = '0%';
+    pendingGameReaction = {
+      anim: 'anim-play', fx: ['🎵', '⭐', '💫'], mood: '😆',
+      line: pick(['방향 감각 최고야! 신나!', '정확하게 맞혔어! 다음에 또 하자!'])
+    };
+    Sound.play('gameWin');
+  }
+
+  function closeDirectionGame() {
+    if (dirG) {
+      dirG.running = false;
+      cancelAnimationFrame(dirG.raf);
+    }
+    dirG = null;
+    clearTimeout(showDirFeedback._t);
+    byId('dir-result').hidden = true;
+    closeModal('modal-direction');
+    Sound.play('click');
+    finishGameReturn();
+  }
+
+  /* ---------- 13-d. 운동하기: 줄넘기 ---------- */
+  var EX_TIME = 15;
+  var EX_ZONE_LO = 68, EX_ZONE_HI = 94, EX_SWEET_LO = 77, EX_SWEET_HI = 88;
+  var exG = null;
+  var exSeq = 0;
+
+  function openExercise() {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (isModalOpen()) return;
+    pendingGameReaction = null;
+    Sound.play('click');
+    byId('ex-pet-img').innerHTML = petArtHtml();
+    openModal('modal-exercise');
+    startExercise();
+  }
+
+  function startExercise() {
+    exSeq += 1;
+    clearTimeout(showExFeedback._t);
+    if (exG) {
+      exG.running = false;
+      cancelAnimationFrame(exG.raf);
+    }
+    byId('ex-result').hidden = true;
+    byId('ex-fx').innerHTML = '';
+    byId('ex-feedback').textContent = '';
+    byId('ex-feedback').className = 'ex-feedback';
+    var pet = byId('ex-pet');
+    pet.classList.remove('is-jump', 'is-stumble');
+    exG = {
+      seq: exSeq, running: true, finished: false, rewarded: false,
+      timeLeft: EX_TIME, last: 0, raf: 0,
+      cyclePos: 0, cycleMs: 1300, gauge: 0, jumps: 0,
+      combo: 0, maxCombo: 0, cooldown: 0
+    };
+    byId('ex-marker').style.left = '0%';
+    updateExHud();
+    exG.last = performance.now();
+    exG.raf = requestAnimationFrame(exFrame);
+  }
+
+  function updateExHud() {
+    var g = exG;
+    if (!g) return;
+    byId('ex-gauge-num').textContent = String(Math.round(g.gauge));
+    byId('ex-count').textContent = String(g.jumps);
+    byId('ex-gauge-fill').style.width = g.gauge + '%';
+    byId('ex-combo').textContent = '🔥 콤보 ' + g.combo;
+    byId('ex-best').textContent = '⭐ 최고 ' + g.maxCombo;
+    byId('ex-timefill').style.width = Math.max(0, (g.timeLeft / EX_TIME) * 100) + '%';
+  }
+
+  function showExFeedback(text, cls) {
+    var el = byId('ex-feedback');
+    el.textContent = text;
+    el.className = 'ex-feedback ' + (cls || '');
+    void el.offsetWidth;
+    el.classList.add('is-show');
+    clearTimeout(showExFeedback._t);
+    showExFeedback._t = setTimeout(function () { if (el) el.classList.remove('is-show'); }, 700);
+  }
+
+  function spawnExFx(emojis, count) {
+    var layer = byId('ex-fx');
+    if (!layer) return;
+    for (var i = 0; i < count; i++) {
+      (function (idx) {
+        var s = document.createElement('span');
+        s.className = 'ex-fx__item';
+        s.textContent = pick(emojis);
+        s.style.left = (38 + Math.random() * 28) + '%';
+        s.style.top = (28 + Math.random() * 18) + '%';
+        s.style.setProperty('--dx', Math.round(Math.random() * 70 - 35) + 'px');
+        s.style.setProperty('--dy', Math.round(-40 - Math.random() * 40) + 'px');
+        s.style.animationDelay = (idx * 50) + 'ms';
+        layer.appendChild(s);
+        setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 950);
+      })(i);
+    }
+  }
+
+  function exMiss(text) {
+    var g = exG;
+    if (!g || g.finished) return;
+    g.combo = 0;
+    showExFeedback(text, 'is-miss');
+    var pet = byId('ex-pet');
+    pet.classList.remove('is-stumble'); void pet.offsetWidth; pet.classList.add('is-stumble');
+    Sound.play('missSfx');
+    updateExHud();
+  }
+
+  function exFrame(now) {
+    var g = exG;
+    if (!g || !g.running || g.finished) return;
+    var dt = Math.min(60, Math.max(1, now - g.last));
+    g.last = now;
+    g.timeLeft -= dt / 1000;
+    if (g.timeLeft <= 0) {
+      g.timeLeft = 0;
+      updateExHud();
+      endExercise();
+      return;
+    }
+    if (g.cooldown > 0) g.cooldown -= dt;
+    g.cyclePos += dt / g.cycleMs;
+    if (g.cyclePos >= 1) {
+      g.cyclePos = 0;
+      exMiss('줄에 걸렸다! 😅');
+    }
+    var pos = g.cyclePos * 100;
+    byId('ex-marker').style.left = pos + '%';
+    byId('ex-arena').classList.toggle('is-hot', pos >= EX_ZONE_LO && pos <= EX_ZONE_HI);
+    updateExHud();
+    g.raf = requestAnimationFrame(exFrame);
+  }
+
+  function pressExerciseJump() {
+    var g = exG;
+    if (!g || !g.running || g.finished) return;
+    if (g.cooldown > 0) return;
+    var pos = g.cyclePos * 100;
+    if (pos >= EX_ZONE_LO && pos <= EX_ZONE_HI) {
+      var perfect = pos >= EX_SWEET_LO && pos <= EX_SWEET_HI;
+      var gain = perfect ? 14 : 10;
+      g.gauge = Math.min(100, g.gauge + gain);
+      g.jumps += 1;
+      g.combo += 1;
+      g.maxCombo = Math.max(g.maxCombo, g.combo);
+      g.cyclePos = 0;
+      g.cycleMs = Math.max(780, g.cycleMs - 22);
+      g.cooldown = 150;
+      var pet = byId('ex-pet');
+      pet.classList.remove('is-jump'); void pet.offsetWidth; pet.classList.add('is-jump');
+      showExFeedback(perfect ? '⭐ PERFECT!' : '👍 GOOD!', perfect ? 'is-perfect' : 'is-good');
+      spawnExFx(perfect ? ['⭐', '✨'] : ['💦', '✨'], perfect ? 3 : 2);
+      flashArena('ex-flash', perfect ? 'is-gold' : 'is-good');
+      Sound.play(perfect ? 'perfect' : 'good');
+    } else {
+      g.combo = 0;
+      g.cooldown = 260;
+      showExFeedback(pos < EX_ZONE_LO ? '너무 빨라! 😅' : '앗, 늦었어! 😅', 'is-miss');
+      var pet2 = byId('ex-pet');
+      pet2.classList.remove('is-stumble'); void pet2.offsetWidth; pet2.classList.add('is-stumble');
+      Sound.play('missSfx');
+    }
+    updateExHud();
+  }
+
+  function endExercise() {
+    var g = exG;
+    if (!g || g.finished) return;
+    g.finished = true;
+    g.running = false;
+    cancelAnimationFrame(g.raf);
+    byId('ex-arena').classList.remove('is-hot');
+    var cur = state.current;
+    var ratio = g.gauge / 100;
+    var energyGain = Math.round(28 + ratio * 47);
+    var hap = Math.round(6 + ratio * 10);
+    var exp = Math.round(8 + ratio * 8);
+    if (cur && !g.rewarded) {
+      g.rewarded = true;
+      cur.stats.energy = clamp(cur.stats.energy + energyGain, 0, 100);
+      cur.stats.fullness = clamp(cur.stats.fullness - 6, 0, 100);
+      cur.stats.happiness = clamp(cur.stats.happiness + hap, 0, 100);
+      cur.trainCount = (cur.trainCount || 0) + 1;
+      markCare(cur, 'train');
+      addExp(cur, exp);
+      saveState();
+      renderHearts(-1);
+      updateDynamic();
+    }
+    var title;
+    if (g.gauge >= 85) title = '🔥 불꽃 줄넘기 달인!';
+    else if (g.gauge >= 55) title = '💪 힘이 솟아난다!';
+    else if (g.gauge >= 25) title = '🏃 운동 완료!';
+    else title = '🏃 운동을 마쳤어!';
+    byId('ex-result-title').textContent = title;
+    byId('ex-result-text').textContent = '줄넘기 ' + g.jumps + '번 성공! 체력 +' + energyGain +
+      ' · 포만감 -6 · 행복 +' + hap + ' · 성장 +' + exp;
+    byId('ex-result').hidden = false;
+    pendingGameReaction = {
+      anim: 'anim-exercise',
+      fx: ['💦', '✨', '💪', '⭐'],
+      mood: '😆',
+      line: pick(['운동 끝! 체력이 펄펄 솟았어! 💪', '후아~ 상쾌해! 힘이 넘쳐! ⚡', '줄넘기 성공! 나 점점 강해지는걸?'])
+    };
+    Sound.play('charge');
+  }
+
+  function closeExercise() {
+    if (exG) {
+      exG.running = false;
+      cancelAnimationFrame(exG.raf);
+    }
+    exG = null;
+    clearTimeout(showExFeedback._t);
+    byId('ex-fx').innerHTML = '';
+    byId('ex-result').hidden = true;
+    byId('ex-arena').classList.remove('is-hot');
+    closeModal('modal-exercise');
+    Sound.play('click');
+    finishGameReturn();
   }
 
   /* ---------- 14. 진화 & 졸업 ---------- */
@@ -2158,7 +2772,6 @@
     byId('btn-settings').addEventListener('click', openSettings);
 
     /* 무대 위 버튼 */
-    byId('btn-lamp').addEventListener('click', toggleSleep);
     byId('btn-treat').addEventListener('click', doTreat);
 
     /* 케어 화면 하단 */
@@ -2182,6 +2795,73 @@
       closeGame();
     });
 
+    /* 고전 미니게임 선택 → 게임 열기 */
+    byId('modal-games').addEventListener('click', function (e) {
+      var card = e.target && e.target.closest ? e.target.closest('.minigame-card') : null;
+      if (!card) return;
+      var mg = card.getAttribute('data-minigame');
+      if (mg === 'rps') openGame();
+      else if (mg === 'catch') openCatchGame();
+      else if (mg === 'direction') openDirectionGame();
+    });
+
+    /* 나무열매 받기: 좌우 버튼(꾹 누르기) + 방향키 + 드래그 */
+    function bindHoldControl(btn, side) {
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+        if (!catchG) return;
+        if (side === 'left') catchG.keyLeft = true;
+        else catchG.keyRight = true;
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+        btn.addEventListener(ev, function () {
+          if (!catchG) return;
+          if (side === 'left') catchG.keyLeft = false;
+          else catchG.keyRight = false;
+        });
+      });
+    }
+    bindHoldControl(byId('catch-left'), 'left');
+    bindHoldControl(byId('catch-right'), 'right');
+    var catchArena = byId('catch-arena');
+    function catchDragTo(e) {
+      if (!catchG) return;
+      var r = catchArena.getBoundingClientRect();
+      if (!r.width) return;
+      catchG.petX = clamp(((e.clientX - r.left) / r.width) * 100, 10, 90);
+      positionCatchPet();
+    }
+    catchArena.addEventListener('pointerdown', function (e) {
+      if (!catchG || catchG.finished) return;
+      if (e.target && e.target.closest && e.target.closest('.arcade-result')) return;
+      catchG.dragId = e.pointerId;
+      catchDragTo(e);
+      try { catchArena.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    catchArena.addEventListener('pointermove', function (e) {
+      if (!catchG || catchG.dragId !== e.pointerId) return;
+      catchDragTo(e);
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      catchArena.addEventListener(ev, function (e) {
+        if (catchG && catchG.dragId === e.pointerId) catchG.dragId = null;
+      });
+    });
+    byId('catch-retry').addEventListener('click', function (e) { e.stopPropagation(); startCatchGame(); });
+    byId('catch-ok').addEventListener('click', function (e) { e.stopPropagation(); closeCatchGame(); });
+
+    /* 좌우 방향 맞추기 */
+    byId('dir-left').addEventListener('click', function () { answerDirection('left'); });
+    byId('dir-right').addEventListener('click', function () { answerDirection('right'); });
+    byId('dir-retry').addEventListener('click', function (e) { e.stopPropagation(); startDirectionGame(); });
+    byId('dir-ok').addEventListener('click', function (e) { e.stopPropagation(); closeDirectionGame(); });
+
+    /* 줄넘기 운동 */
+    byId('ex-jump').addEventListener('click', function () { pressExerciseJump(); });
+    byId('ex-retry').addEventListener('click', function (e) { e.stopPropagation(); startExercise(); });
+    byId('ex-ok').addEventListener('click', function (e) { e.stopPropagation(); closeExercise(); });
+
     /* 진화 오버레이 */
     byId('evo-ok').addEventListener('click', function (e) {
       e.stopPropagation();
@@ -2196,18 +2876,14 @@
     for (var i = 0; i < closeBtns.length; i++) {
       (function (btn) {
         btn.addEventListener('click', function () {
-          var id = btn.getAttribute('data-close');
-          Sound.play('click');
-          if (id === 'modal-game') closeGame();
-          else closeModal(id);
+          routeModalClose(btn.getAttribute('data-close'));
         });
       })(closeBtns[i]);
     }
-    ['modal-box', 'modal-settings', 'modal-game'].forEach(function (id) {
+    ['modal-box', 'modal-settings', 'modal-game', 'modal-games', 'modal-catch', 'modal-direction', 'modal-exercise'].forEach(function (id) {
       byId(id).addEventListener('click', function (e) {
         if (e.target !== byId(id)) return;
-        if (id === 'modal-game') closeGame();
-        else closeModal(id);
+        routeModalClose(id);
       });
     });
 
@@ -2228,10 +2904,41 @@
           if (!byId('evo-ok').hidden) finishEvolutionOverlay();
           return;
         }
-        if (!byId('modal-game').hidden) closeGame();
+        if (!byId('modal-catch').hidden) closeCatchGame();
+        else if (!byId('modal-direction').hidden) closeDirectionGame();
+        else if (!byId('modal-exercise').hidden) closeExercise();
+        else if (!byId('modal-game').hidden) closeGame();
+        else if (!byId('modal-games').hidden) closePlayMenu();
         else if (!byId('modal-box').hidden) closeModal('modal-box');
         else if (!byId('modal-settings').hidden) closeModal('modal-settings');
+        return;
       }
+      if (!byId('modal-catch').hidden) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          if (catchG) catchG.keyLeft = true;
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          if (catchG) catchG.keyRight = true;
+        }
+        return;
+      }
+      if (!byId('modal-direction').hidden) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); answerDirection('left'); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); answerDirection('right'); }
+        return;
+      }
+      if (!byId('modal-exercise').hidden) {
+        if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          pressExerciseJump();
+        }
+      }
+    });
+    document.addEventListener('keyup', function (e) {
+      if (!catchG) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') catchG.keyLeft = false;
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') catchG.keyRight = false;
     });
 
     /* 첫 터치에 오디오 잠금 해제 */
@@ -2250,12 +2957,60 @@
         var dt = (Date.now() - (cur.lastTick || Date.now())) / 1000;
         if (dt > 3) {
           applyElapsed(cur, dt, dt > 20);
-          if (cur.asleep && cur.stats.energy >= 99.5) cur.asleep = false;
           saveState();
           if (isCareActive()) updateDynamic();
         }
       }
     });
+  }
+
+  function routeModalClose(id) {
+    if (id === 'modal-game') closeGame();
+    else if (id === 'modal-games') closePlayMenu();
+    else if (id === 'modal-catch') closeCatchGame();
+    else if (id === 'modal-direction') closeDirectionGame();
+    else if (id === 'modal-exercise') closeExercise();
+    else {
+      Sound.play('click');
+      closeModal(id);
+    }
+  }
+
+  /* 밤하늘 별·반딧불이 생성 (자연 배경) */
+  function buildScene() {
+    var starsG = byId('scStars');
+    if (starsG) {
+      var frag = '';
+      for (var i = 0; i < 46; i++) {
+        var x = (Math.random() * 800).toFixed(1);
+        var y = (Math.random() * 292).toFixed(1);
+        /* 달 주변은 조금 비워 둔다 */
+        var dxm = parseFloat(x) - 608, dym = parseFloat(y) - 94;
+        if (Math.sqrt(dxm * dxm + dym * dym) < 62) continue;
+        var r = (0.7 + Math.random() * 1.7).toFixed(2);
+        var dur = (1.8 + Math.random() * 2.8).toFixed(2);
+        var delay = (-Math.random() * 3).toFixed(2);
+        frag += '<circle class="sc-star" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffffff" style="animation-duration:' +
+          dur + 's;animation-delay:' + delay + 's"/>';
+      }
+      starsG.innerHTML = frag;
+    }
+    var ff = byId('fireflies');
+    if (ff) {
+      var out = '';
+      for (var j = 0; j < 16; j++) {
+        var left = (6 + Math.random() * 88).toFixed(1);
+        var top = (44 + Math.random() * 48).toFixed(1);
+        var dur2 = (3.6 + Math.random() * 4.2).toFixed(2);
+        var blink = (1.6 + Math.random() * 1.6).toFixed(2);
+        var del = (-Math.random() * 5).toFixed(2);
+        var dxf = Math.round(Math.random() * 50 - 25);
+        var dyf = Math.round(-Math.random() * 30 - 6);
+        out += '<span class="firefly" style="left:' + left + '%;top:' + top + '%;--dx:' + dxf + 'px;--dy:' + dyf +
+          'px;animation-duration:' + dur2 + 's,' + blink + 's;animation-delay:' + del + 's,' + del + 's"></span>';
+      }
+      ff.innerHTML = out;
+    }
   }
 
   /* ---------- 18. 시작 ---------- */
@@ -2264,13 +3019,14 @@
     if (loaded) state = loaded;
     selectedEggId = EGG_ORDER[0] || 'fire';
 
+    buildScene();
+
     /* 껐다 켠 동안의 시간도 일부 반영 (오프라인 경과) */
     if (state.current) {
       var cur = state.current;
       var dt = (Date.now() - (cur.lastTick || Date.now())) / 1000;
       if (dt > 5) {
         applyElapsed(cur, dt, true);
-        if (cur.asleep && cur.stats.energy >= 99.5) cur.asleep = false;
         saveState();
       }
     }
