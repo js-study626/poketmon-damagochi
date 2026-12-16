@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>포켓 다마고치 · PokéTamagotchi</title>
+<meta name="description" content="알을 고르고, 돌보고, 진화시키는 이안이의 포켓몬 다마고치 게임">
+<meta name="theme-color" content="#8fd8f6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 배경 장식 -->
+  <div class="bg-deco" aria-hidden="true">
+    <span class="cloud cloud--1"></span>
+    <span class="cloud cloud--2"></span>
+    <span class="cloud cloud--3"></span>
+    <span class="star star--1">✦</span>
+    <span class="star star--2">✦</span>
+    <span class="star star--3">✧</span>
+    <span class="star star--4">✦</span>
+    <div class="grass-strip"></div>
+  </div>
+
+  <!-- ① 첫 화면 (타이틀) -->
+  <section class="screen screen--title is-active" id="screen-title" aria-label="시작 화면">
+    <div class="title-wrap">
+      <div class="logo-block">
+        <p class="logo-kicker">✨ 이안이의 포켓몬 육성 게임 ✨</p>
+        <h1 class="logo">포켓 다마고치</h1>
+        <p class="logo-sub">POKéTAMAGOTCHI</p>
+      </div>
+
+      <div class="title-ball" id="title-ball" aria-hidden="true">
+        <span class="ball__top"></span>
+        <span class="ball__shine"></span>
+        <span class="ball__band"></span>
+        <span class="ball__btn"></span>
+      </div>
+
+      <p class="title-save" id="title-save">알을 골라 첫 포켓몬을 키워 보세요!</p>
+
+      <div class="title-actions">
+        <button class="btn btn--big btn--primary" id="btn-start" type="button">▶ Start</button>
+        <button class="btn btn--ghost" id="btn-title-new" type="button" hidden>🥚 새 알 받기</button>
+      </div>
+
+      <div class="title-links">
+        <button class="chip-btn" id="btn-title-box" type="button">📦 보관함 <span class="pill-num" id="title-box-count">0</span></button>
+        <button class="chip-btn" id="btn-title-sound" type="button">🔊 소리</button>
+        <button class="chip-btn" id="btn-title-settings" type="button">⚙️ 설정</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 알 선택 & 이름 짓기 -->
+  <section class="screen screen--egg" id="screen-egg" aria-label="알 고르기">
+    <header class="subhead">
+      <button class="icon-btn icon-btn--back" id="btn-egg-back" type="button" aria-label="뒤로 가기">←</button>
+      <h2 class="subhead__title">🥚 어떤 알을 골라볼까?</h2>
+      <span class="subhead__spacer" aria-hidden="true"></span>
+    </header>
+
+    <div class="egg-layout">
+      <div class="egg-grid" id="egg-grid" role="radiogroup" aria-label="알 종류 고르기"></div>
+
+      <aside class="egg-panel">
+        <div class="egg-preview">
+          <div class="egg-preview__art" id="egg-preview-art"></div>
+          <div class="egg-preview__text">
+            <p class="egg-preview__name" id="egg-preview-name">불꽃 알</p>
+            <p class="egg-preview__desc" id="egg-preview-desc"></p>
+          </div>
+        </div>
+
+        <label class="name-label" for="input-name">이름을 지어줘! <span class="name-label__sub">(최대 10글자)</span></label>
+        <div class="name-row">
+          <input class="name-input" id="input-name" type="text" maxlength="10" placeholder="이름을 입력해 줘" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          <button class="btn btn--small btn--ghost" id="btn-name-dice" type="button" aria-label="추천 이름">🎲 추천</button>
+        </div>
+        <div class="name-chips" id="name-chips"></div>
+
+        <div class="egg-facts" id="egg-facts"></div>
+
+        <p class="egg-note" id="egg-note" hidden></p>
+        <button class="btn btn--big btn--primary" id="btn-egg-start" type="button">이 알로 시작! 🐣</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ③ 메인 케어 화면 -->
+  <section class="screen screen--care" id="screen-care" aria-label="포켓몬 돌보기">
+    <div class="handheld">
+      <header class="hud">
+        <div class="hud__id">
+          <span class="hud__name" id="pet-name">-</span>
+          <span class="stage-chip" id="stage-chip">알</span>
+        </div>
+        <div class="hearts" id="hearts" aria-label="하트 게이지"></div>
+        <div class="hud__btns">
+          <button class="icon-btn" id="btn-box" type="button" aria-label="보관함 열기">📦<span class="badge" id="box-count">0</span></button>
+          <button class="icon-btn" id="btn-new-egg" type="button" aria-label="새 알 받기">🥚</button>
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="소리 켜기/끄기">🔊</button>
+          <button class="icon-btn" id="btn-settings" type="button" aria-label="설정 열기">⚙️</button>
+        </div>
+      </header>
+
+      <div class="pet-stage" id="pet-stage">
+        <div class="speech" id="speech" role="status" aria-live="polite">
+          <span class="speech__text" id="speech-text">두근두근!</span>
+        </div>
+        <div class="pet-screen" id="pet-screen">
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          <div class="pet-holder" id="pet-holder">
+            <div class="pet-visual" id="pet-visual"></div>
+          </div>
+          <div class="pedestal" aria-hidden="true"></div>
+        </div>
+        <p class="pet-meta" id="pet-meta"></p>
+      </div>
+
+      <div class="care-panel">
+        <div class="care-grid" id="care-grid"></div>
+        <div class="care-foot">
+          <button class="btn btn--small btn--ghost" id="btn-store" type="button">📦 보관하기</button>
+          <button class="btn btn--small btn--ghost" id="btn-new-egg-2" type="button">🥚 새 알 받기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 진화 · 졸업 연출 오버레이 -->
+  <div class="evo-overlay" id="evo-overlay" hidden aria-live="assertive">
+    <div class="evo-flash" aria-hidden="true"></div>
+    <div class="evo-confetti" id="evo-confetti" aria-hidden="true"></div>
+    <div class="evo-box">
+      <p class="evo-kicker" id="evo-kicker">어라...?</p>
+      <div class="evo-visual" id="evo-visual"></div>
+      <h2 class="evo-title" id="evo-title"></h2>
+      <p class="evo-sub" id="evo-sub"></p>
+      <button class="btn btn--big btn--primary" id="evo-ok" type="button" hidden>좋아! ✨</button>
+    </div>
+  </div>
+
+  <!-- 보관함 모달 -->
+  <div class="modal" id="modal-box" hidden role="dialog" aria-modal="true" aria-labelledby="box-title">
+    <div class="modal__card modal__card--wide">
+      <header class="modal__head">
+        <h2 id="box-title">📦 보관함</h2>
+        <button class="icon-btn" data-close="modal-box" type="button" aria-label="보관함 닫기">✕</button>
+      </header>
+      <p class="box-hint">키운 포켓몬을 여기에 소중히 보관할 수 있어요. 카드를 누르면 다시 꺼내 함께 놀 수 있어요!</p>
+      <div class="box-grid" id="box-grid"></div>
+      <div class="box-empty" id="box-empty" hidden>
+        <p class="box-empty__emoji">🥚</p>
+        <p>아직 보관함이 비어 있어요.<br>포켓몬을 키워서 보관해 보세요!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 모달 -->
+  <div class="modal" id="modal-settings" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal__card">
+      <header class="modal__head">
+        <h2 id="settings-title">⚙️ 설정</h2>
+        <button class="icon-btn" data-close="modal-settings" type="button" aria-label="설정 닫기">✕</button>
+      </header>
+
+      <div class="settings">
+        <button class="set-row" id="set-sound" type="button">
+          <span class="set-row__label">🔊 효과음</span>
+          <span class="switch" id="set-sound-state" aria-hidden="true"><span class="switch__knob"></span></span>
+        </button>
+
+        <div class="set-block">
+          <p class="set-title">💾 데이터 백업 · 복원</p>
+          <p class="set-desc">브라우저 기록을 지워도 게임을 되살릴 수 있게, 지금 상태를 JSON 파일로 저장하거나 불러올 수 있어요.</p>
+          <div class="set-btns">
+            <button class="btn btn--small btn--primary" id="btn-export" type="button">⬇️ JSON 내보내기</button>
+            <button class="btn btn--small btn--ghost" id="btn-import" type="button">⬆️ JSON 불러오기</button>
+            <input type="file" id="file-import" accept="application/json,.json" hidden>
+          </div>
+        </div>
+
+        <div class="set-block">
+          <p class="set-title">🗑️ 기록 지우기</p>
+          <p class="set-desc">키우던 포켓몬, 보관함, 설정이 전부 사라져요. 되돌릴 수 없어요!</p>
+          <button class="btn btn--small btn--danger" id="btn-reset" type="button">모든 기록 지우기</button>
+        </div>
+
+        <p class="set-note" id="set-info"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="data/pokedex.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

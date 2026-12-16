@@ -1,0 +1,11 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# 편집기
+.vscode/
+.idea/
+
+# 임시
+*.log
+__pycache__/

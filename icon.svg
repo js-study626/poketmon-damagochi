@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="포켓 다마고치">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#b9ecff"/>
+      <stop offset="100%" stop-color="#7cc9f2"/>
+    </radialGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff7b7b"/>
+      <stop offset="100%" stop-color="#d92c2c"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+  <circle cx="96" cy="96" r="62" fill="#ffffff" stroke="#26324d" stroke-width="8"/>
+  <path d="M34 96a62 62 0 0 1 124 0Z" fill="url(#top)"/>
+  <rect x="30" y="88" width="132" height="16" fill="#26324d"/>
+  <circle cx="96" cy="96" r="20" fill="#ffffff" stroke="#26324d" stroke-width="8"/>
+  <circle cx="96" cy="96" r="8" fill="#e6ecf6" stroke="#a9b6cc" stroke-width="3"/>
+  <ellipse cx="66" cy="52" rx="14" ry="8" fill="#ffffff" fill-opacity=".55" transform="rotate(-25 66 52)"/>
+</svg>

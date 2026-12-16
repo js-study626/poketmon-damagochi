@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none">
+  <defs>
+    <radialGradient id="eggShell" cx="38%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="55%" stop-color="#f7f3df"/>
+      <stop offset="100%" stop-color="#e3dcc0"/>
+    </radialGradient>
+    <linearGradient id="spotGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#87d86b"/>
+      <stop offset="100%" stop-color="#58b347"/>
+    </linearGradient>
+    <clipPath id="eggClip">
+      <path d="M60 12C38 12 20 48 20 82c0 28 17 46 40 46s40-18 40-46C100 48 82 12 60 12Z"/>
+    </clipPath>
+  </defs>
+  <ellipse cx="60" cy="129" rx="31" ry="6" fill="#000" fill-opacity="0.1"/>
+  <g clip-path="url(#eggClip)">
+    <path d="M60 12C38 12 20 48 20 82c0 28 17 46 40 46s40-18 40-46C100 48 82 12 60 12Z" fill="url(#eggShell)"/>
+    <!-- 포켓몬고 스타일 점박이 무늬 -->
+    <ellipse cx="36" cy="48" rx="9" ry="12" transform="rotate(-18 36 48)" fill="url(#spotGreen)"/>
+    <circle cx="80" cy="40" r="7.5" fill="url(#spotGreen)"/>
+    <ellipse cx="75" cy="84" rx="13" ry="16" transform="rotate(14 75 84)" fill="url(#spotGreen)"/>
+    <ellipse cx="33" cy="96" rx="10" ry="13" transform="rotate(-12 33 96)" fill="url(#spotGreen)"/>
+    <circle cx="57" cy="115" r="7" fill="url(#spotGreen)"/>
+    <circle cx="53" cy="58" r="5" fill="url(#spotGreen)"/>
+    <!-- 은은한 하이라이트 -->
+    <ellipse cx="44" cy="34" rx="8" ry="14" transform="rotate(-24 44 34)" fill="#ffffff" fill-opacity="0.55"/>
+    <!-- 하단 입체 음영 -->
+    <path d="M20 86c5 24 20 42 40 42s35-18 40-42c-6 18-20 30-40 30s-34-12-40-30Z" fill="#cbbda0" fill-opacity="0.32"/>
+  </g>
+  <path d="M60 12C38 12 20 48 20 82c0 28 17 46 40 46s40-18 40-46C100 48 82 12 60 12Z" stroke="#3c4654" stroke-width="3.5"/>
+</svg>
