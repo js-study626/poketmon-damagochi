@@ -97,13 +97,16 @@
 
   <!-- ③ 메인 케어 화면 -->
   <section class="screen screen--care" id="screen-care" aria-label="포켓몬 돌보기">
-    <div class="handheld">
+    <div class="handheld" id="handheld">
       <header class="hud">
         <div class="hud__id">
           <span class="hud__name" id="pet-name">-</span>
-          <span class="stage-chip" id="stage-chip">알</span>
+          <span class="stage-chip" id="stage-chip">🥚 알</span>
         </div>
-        <div class="hearts" id="hearts" aria-label="하트 게이지"></div>
+        <div class="hud__hearts">
+          <div class="hearts" id="hearts" aria-label="성장 하트 게이지"></div>
+          <span class="hud__exp" id="exp-label">성장 0%</span>
+        </div>
         <div class="hud__btns">
           <button class="icon-btn" id="btn-box" type="button" aria-label="보관함 열기">📦<span class="badge" id="box-count">0</span></button>
           <button class="icon-btn" id="btn-new-egg" type="button" aria-label="새 알 받기">🥚</button>
@@ -112,15 +115,32 @@
         </div>
       </header>
 
+      <!-- 4가지 상태 게이지 + 성장도 -->
+      <section class="stats" id="stats" aria-label="포켓몬 상태 게이지">
+        <div class="stats__grid" id="stats-grid"></div>
+        <p class="goal-hint" id="goal-hint"></p>
+      </section>
+
       <div class="pet-stage" id="pet-stage">
         <div class="speech" id="speech" role="status" aria-live="polite">
           <span class="speech__text" id="speech-text">두근두근!</span>
         </div>
         <div class="pet-screen" id="pet-screen">
+          <div class="night-sky" aria-hidden="true">
+            <span class="night-star ns1">✦</span>
+            <span class="night-star ns2">✧</span>
+            <span class="night-star ns3">✦</span>
+            <span class="night-moon">🌙</span>
+          </div>
           <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          <div class="mood-badge" id="mood-badge" aria-hidden="true">😊</div>
+          <button class="lamp-btn" id="btn-lamp" type="button" aria-label="재우기">🌙 재우기</button>
+          <button class="treat-btn" id="btn-treat" type="button" hidden>💊 치료하기</button>
           <div class="pet-holder" id="pet-holder">
             <div class="pet-visual" id="pet-visual"></div>
           </div>
+          <div class="poop-layer" id="poop-layer" aria-hidden="true"></div>
+          <div class="stink-layer" id="stink-layer" aria-hidden="true"></div>
           <div class="pedestal" aria-hidden="true"></div>
         </div>
         <p class="pet-meta" id="pet-meta"></p>
@@ -146,6 +166,36 @@
       <h2 class="evo-title" id="evo-title"></h2>
       <p class="evo-sub" id="evo-sub"></p>
       <button class="btn btn--big btn--primary" id="evo-ok" type="button" hidden>좋아! ✨</button>
+    </div>
+  </div>
+
+  <!-- 미니게임: 가위바위보 -->
+  <div class="modal" id="modal-game" hidden role="dialog" aria-modal="true" aria-labelledby="game-title">
+    <div class="modal__card modal__card--game">
+      <header class="modal__head">
+        <h2 id="game-title">✊✌️✋ 가위바위보 대결!</h2>
+        <button class="icon-btn" data-close="modal-game" type="button" aria-label="게임 닫기">✕</button>
+      </header>
+      <p class="game-desc">무엇을 낼까요? 이기면 <b>행복도</b>와 <b>성장도</b>가 쑥쑥 올라요!</p>
+      <div class="game-arena">
+        <div class="game-side">
+          <div class="game-pet" id="game-pet"></div>
+          <div class="game-bubble" id="game-pet-pick">❔</div>
+          <span class="game-name" id="game-pet-name">포켓몬</span>
+        </div>
+        <span class="game-vs">VS</span>
+        <div class="game-side">
+          <div class="game-me" id="game-me">❔</div>
+          <span class="game-name">나</span>
+        </div>
+      </div>
+      <p class="game-result" id="game-result" role="status">가위·바위·보 중 하나를 골라 봐!</p>
+      <div class="game-picks" id="game-picks">
+        <button class="game-pick" type="button" data-pick="scissors"><span class="game-pick__emoji">✌️</span>가위</button>
+        <button class="game-pick" type="button" data-pick="rock"><span class="game-pick__emoji">✊</span>바위</button>
+        <button class="game-pick" type="button" data-pick="paper"><span class="game-pick__emoji">✋</span>보</button>
+      </div>
+      <button class="btn btn--big btn--primary game-ok" id="game-ok" type="button" hidden>좋아! ✨</button>
     </div>
   </div>
 
