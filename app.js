@@ -6,8 +6,10 @@
      (배고픔 · 응가 · 심심함 · 체력 저하 · 컨디션 저하/치료)
    · 낮 초원 / 밤(별·달·반딧불이) 초원 자연 배경
    · 상태·케어에 따른 표정 배지 · 말풍선 · 이펙트 · 전용 모션
-   · 단계별 맞춤 메뉴 (알: 온기/닦기/노래/토닥 · 포켓몬: 밥/놀이(고전 미니게임)/씻기/운동(줄넘기)/모험하기)
-   · 놀아주기: 나무열매 받기 · 좌우 방향 맞추기 · 가위바위보
+   · 단계별 맞춤 메뉴 (알: 온기/닦기/노래/토닥 · 포켓몬: 밥/우유 주기(나무열매 받기)/놀아주기(고전 미니게임 2종)/씻기(물대포 팡팡)/운동(줄넘기)/모험하기)
+   · 밥/우유 주기 = 🍎 나무열매 받기 바로 실행 (포만감 +18~38 · 성장도 +8~16 · 행복도 +3~8, 체력 감소 없음)
+   · 씻기기 = 💦 물대포 팡팡 바로 실행 (청결도 +24~50 · 응가 모두 치우기 · 행복도 +4~10 · 성장도 +8~16)
+   · 놀아주기: 좌우 방향 맞추기 · 가위바위보 (2종)
    · 체력 회복: 🏃 운동하기 = 줄넘기 바로 실행
    · 🗺️ 모험하기 = 모험 스네이크 · 포켓볼 버블버블(지우의 로켓단 기지 탈출) 선택
      · 스네이크: 1판 상록숲(420ms/칸) → 2판 회색체육관(340ms/칸) → 3판 로켓단 결전(280ms/칸)
@@ -239,7 +241,7 @@
       { id: 'feed', kind: 'feed', label: '우유 주기', emoji: '🍼', anim: 'anim-feed', sound: 'feed', fx: ['🍼', '💧', '✨'],
         lines: ['꿀꺽꿀꺽! 우유가 맛있나 봐!', '냠냠~ 배가 불러서 기분 좋아!', '우유 한 모금에 힘이 솟아!'] },
       { id: 'play', kind: 'play', label: '놀아주기', emoji: '🧸', anim: 'anim-play', sound: 'play', fx: ['🧸', '⭐', '💫'], lines: [] },
-      { id: 'bath', kind: 'bath', label: '씻기기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
+      { id: 'clean', kind: 'bath', label: '씻기기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
         lines: ['뽀글뽀글 거품 목욕! 깨끗해졌어!', '첨벙첨벙~ 물놀이가 즐거워!', '반짝반짝! 냄새도 좋아졌네~'] },
       { id: 'train', kind: 'train', label: '운동하기', emoji: '🏃', anim: 'anim-exercise', sound: 'train', fx: ['💦', '💪', '✨'],
         lines: ['운동 끝! 체력이 펄펄 솟았어!', '후아~ 상쾌해! 힘이 넘쳐!'] },
@@ -249,7 +251,7 @@
       { id: 'feed', kind: 'feed', label: '밥 주기', emoji: '🍎', anim: 'anim-feed', sound: 'feed', fx: ['🍎', '😋', '✨'],
         lines: ['냠냠! 냠냠! 맛있게 잘 먹어!', '한 그릇 뚝딱! 쑥쑥 자라라~', '든든해진 것 같아!'] },
       { id: 'play', kind: 'play', label: '놀아주기', emoji: '⚽', anim: 'anim-play', sound: 'play', fx: ['⚽', '💫', '⭐'], lines: [] },
-      { id: 'bath', kind: 'bath', label: '목욕시키기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
+      { id: 'clean', kind: 'bath', label: '목욕시키기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
         lines: ['뽀글뽀글 거품 목욕! 깨끗해졌어!', '첨벙첨벙~ 물놀이가 즐거워!', '반짝반짝! 냄새도 좋아졌네~'] },
       { id: 'train', kind: 'train', label: '운동하기', emoji: '🏃', anim: 'anim-exercise', sound: 'train', fx: ['💦', '💪', '✨'],
         lines: ['운동 끝! 체력이 펄펄 솟았어!', '후아~ 상쾌해! 힘이 넘쳐!'] },
@@ -259,7 +261,7 @@
       { id: 'feed', kind: 'feed', label: '맛있는 밥', emoji: '🍖', anim: 'anim-feed', sound: 'feed', fx: ['🍖', '😋', '💛'],
         lines: ['냠냠~ 최고급 밥이다!', '으음~ 이 맛! 기분이 좋아!', '배불리 먹고 힘이 펄펄!'] },
       { id: 'play', kind: 'play', label: '함께 놀기', emoji: '🎮', anim: 'anim-play', sound: 'play', fx: ['🎮', '⭐', '💫'], lines: [] },
-      { id: 'bath', kind: 'bath', label: '씻기기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
+      { id: 'clean', kind: 'bath', label: '씻기기', emoji: '🛁', anim: 'anim-bath', sound: 'bath', fx: ['🫧', '🛁', '✨'],
         lines: ['뽀글뽀글 거품 목욕! 깨끗해졌어!', '첨벙첨벙~ 물놀이가 즐거워!', '반짝반짝! 냄새도 좋아졌네~'] },
       { id: 'train', kind: 'train', label: '운동하기', emoji: '🏃', anim: 'anim-exercise', sound: 'train', fx: ['💦', '💪', '✨'],
         lines: ['운동 끝! 체력이 펄펄 솟았어!', '후아~ 상쾌해! 힘이 넘쳐!'] },
@@ -1344,9 +1346,9 @@
       doEggCare(care, cur);
       return;
     }
-    if (care.kind === 'feed') doFeed(cur, care);
+    if (care.kind === 'feed') openCatchGame(care);
     else if (care.kind === 'play') openPlayMenu();
-    else if (care.kind === 'bath') doBath(cur, care);
+    else if (care.kind === 'bath') openWashGame(care);
     else if (care.kind === 'train') openExercise();
     else if (care.kind === 'adventure') openAdventureMenu();
   }
@@ -1636,18 +1638,32 @@
     el.classList.add(cls);
   }
 
-  /* ---------- 13-b. 미니게임: 나무열매 받기 ---------- */
+  /* ---------- 13-b. 미니게임: 나무열매 받기 (밥/우유 주기 = 열매 받아 냠냠 먹이기) ---------- */
   var CATCH_TIME = 15;
   var CATCH_BERRIES = ['🍎', '🍓', '🍇', '🍊', '🍒', '🍑', '🍐'];
   var CATCH_HAZARDS = ['🪨', '💣'];
   var catchG = null;
   var catchSeq = 0;
+  var catchFeed = null;   /* 밥/우유 주기 버튼으로 열었을 때의 케어 정보 */
 
-  function openCatchGame() {
+  function openCatchGame(care) {
     var cur = state.current;
     if (!cur || isEvolving) return;
+    if (cur.stats.fullness >= 95) {
+      /* 기존 doFeed와 같은 배부름 안내 — 미니게임을 열지 않는다 */
+      cur.stats.happiness = clamp(cur.stats.happiness + 3, 0, 100);
+      Sound.play('error');
+      playAnim('anim-pat');
+      setSpeech(pick(['배불러~ 더는 못 먹어!', '꺼억! 배가 빵빵해!', '이미 배가 불러!']), true);
+      setMood('😋');
+      lastActionAt = Date.now();
+      saveState();
+      updateDynamic();
+      return;
+    }
     if (!byId('modal-games').hidden) closeModal('modal-games');
     pendingGameReaction = null;
+    catchFeed = care || (CARE[cur.stage] && CARE[cur.stage][0]) || null;
     Sound.play('click');
     byId('catch-pet-img').innerHTML = petArtHtml();
     openModal('modal-catch');
@@ -1657,6 +1673,7 @@
   function startCatchGame() {
     catchSeq += 1;
     clearTimeout(catchG && catchG.faceTimer);
+    catchClearHold();
     if (catchG) {
       catchG.running = false;
       cancelAnimationFrame(catchG.raf);
@@ -1682,6 +1699,13 @@
   function positionCatchPet() {
     var el = byId('catch-pet');
     if (el && catchG) el.style.left = catchG.petX + '%';
+  }
+
+  /* 나무열매 받기 좌우 버튼 눌림 상태 초기화 */
+  function catchClearHold() {
+    var pads = document.querySelectorAll('.arcade-pad.is-on');
+    for (var i = 0; i < pads.length; i++) pads[i].classList.remove('is-on');
+    if (catchG) { catchG.keyLeft = false; catchG.keyRight = false; }
   }
 
   function updateCatchHud() {
@@ -1830,13 +1854,22 @@
     cancelAnimationFrame(g.raf);
     var cur = state.current;
     var score = g.score;
-    var hap = clamp(8 + score * 2, 8, 28);
-    var exp = clamp(6 + score * 2, 6, 24);
+    /* 밥/우유 주기 보상: 받은 열매만큼 포만감·성장도·행복도가 오르고 체력은 깎지 않는다 */
+    var full = clamp(18 + score * 2, 18, 38);
+    var exp = clamp(8 + Math.floor(score / 2), 8, 16);
+    var hap = clamp(3 + Math.floor(score / 3), 3, 8);
+    var feed = catchFeed || (cur && CARE[cur.stage] ? CARE[cur.stage][0] : null);
+    var madePoop = false;
     if (cur && !g.rewarded) {
       g.rewarded = true;
+      cur.stats.fullness = clamp(cur.stats.fullness + full, 0, 100);
       cur.stats.happiness = clamp(cur.stats.happiness + hap, 0, 100);
-      cur.stats.energy = clamp(cur.stats.energy - 4, 0, 100);
-      markCare(cur, 'play');
+      cur.digest = (cur.digest || 0) + 1;
+      if (cur.digest >= 2) {
+        cur.digest = 0;
+        madePoop = addPoop(cur);
+      }
+      markCare(cur, 'feed');
       addExp(cur, exp);
       saveState();
       renderHearts(-1);
@@ -1844,29 +1877,336 @@
     }
     var title;
     if (reason === 'ko') title = '💥 앗! 부딪혀서 그만!';
-    else if (score >= 15) title = '🌟 최고의 열매 사냥꾼!';
-    else if (score >= 8) title = '🎉 열매를 듬뿍 모았어!';
-    else title = '🍎 열매를 모았어!';
+    else if (score >= 15) title = '🌟 냠냠! 배가 든든해!';
+    else if (score >= 8) title = '🎉 열매를 듬뿍 먹었어!';
+    else title = '🍎 맛있게 한 입!';
     byId('catch-result-title').textContent = title;
-    byId('catch-result-text').textContent = '점수 ' + score + '점! (행복도 +' + hap + ' · 성장도 +' + exp + ')';
+    byId('catch-result-text').textContent = '점수 ' + score + '점! (포만감 +' + full + ' · 성장도 +' + exp + ' · 행복도 +' + hap + ')';
     byId('catch-result').hidden = false;
+    var feedLines = feed && feed.lines && feed.lines.length ? feed.lines : ['냠냠! 맛있게 잘 먹어!', '배가 든든해졌어!'];
+    var line = madePoop
+      ? '냠냠~ 배불러! 🧹 응가가 나왔어, 씻겨 줄래?'
+      : pick(feedLines).split('{name}').join(cur ? cur.name : '');
     pendingGameReaction = {
-      anim: 'anim-play', fx: ['🍎', '⭐', '💫'], mood: '😆',
-      line: pick(['열매를 많이 받아서 신나! 🍎', '열매 사냥 성공! 다음에 또 하자!'])
+      anim: 'anim-feed', fx: (feed && feed.fx) || ['🍎', '😋', '✨'], mood: '😋',
+      line: line
     };
     Sound.play(reason === 'ko' ? 'gameLose' : 'gameWin');
   }
 
   function closeCatchGame() {
+    catchClearHold();
     if (catchG) {
       catchG.running = false;
       cancelAnimationFrame(catchG.raf);
       clearTimeout(catchG.faceTimer);
     }
     catchG = null;
+    catchFeed = null;
     byId('catch-items').innerHTML = '';
     byId('catch-result').hidden = true;
     closeModal('modal-catch');
+    Sound.play('click');
+    finishGameReturn();
+  }
+
+  /* ---------- 13-b2. 미니게임: 물대포 팡팡 (씻기기 = 고전 갤러그 슈팅) ---------- */
+  var WASH_TIME = 15;
+  var WASH_GRIME = ['🦠', '💨', '🟤', '🟫'];
+  var washG = null;
+  var washSeq = 0;
+
+  function washClearHold() {
+    var pads = document.querySelectorAll('.wash-pad.is-on');
+    for (var i = 0; i < pads.length; i++) pads[i].classList.remove('is-on');
+    if (washG && washG.input) {
+      washG.input.left = false;
+      washG.input.right = false;
+      washG.input.shoot = false;
+    }
+  }
+
+  function openWashGame(care) {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (cur.stats.clean >= 95 && (cur.poops || 0) === 0) {
+      /* 기존 doBath와 같은 깨끗함 안내 — 미니게임을 열지 않는다 */
+      Sound.play('error');
+      playAnim('anim-pat');
+      setSpeech(pick(['이미 반짝반짝 깨끗해!', '더 씻을 필요 없어~ 깨끗해!']), true);
+      lastActionAt = Date.now();
+      saveState();
+      updateDynamic();
+      return;
+    }
+    pendingGameReaction = null;
+    Sound.play('click');
+    byId('wash-pet-img').innerHTML = petArtHtml();
+    openModal('modal-wash');
+    startWashGame();
+  }
+
+  function startWashGame() {
+    washSeq += 1;
+    washClearHold();
+    if (washG) {
+      washG.running = false;
+      cancelAnimationFrame(washG.raf);
+      clearTimeout(washG.faceTimer);
+    }
+    byId('wash-items').innerHTML = '';
+    byId('wash-result').hidden = true;
+    byId('wash-face').textContent = '😄';
+    var petEl = byId('wash-pet');
+    petEl.classList.remove('is-hit', 'is-happy');
+    washG = {
+      seq: washSeq, running: true, finished: false, rewarded: false,
+      score: 0, hearts: 3, combo: 0, maxCombo: 0,
+      timeLeft: WASH_TIME, last: 0, raf: 0, faceTimer: null,
+      items: [], drops: [], spawnIn: 0.4, spawnGap: 0.8,
+      petX: 50, twinT: 0, autoT: 0.2, shotCd: 0, dragId: null,
+      input: { left: false, right: false, shoot: false }
+    };
+    positionWashPet();
+    updateWashHud();
+    washG.last = performance.now();
+    washG.raf = requestAnimationFrame(washFrame);
+  }
+
+  function positionWashPet() {
+    var el = byId('wash-pet');
+    if (el && washG) el.style.left = washG.petX + '%';
+  }
+
+  function updateWashHud() {
+    var g = washG;
+    if (!g) return;
+    byId('wash-score').textContent = String(g.score);
+    var hearts = '';
+    for (var i = 0; i < 3; i++) hearts += i < g.hearts ? '❤️' : '🤍';
+    byId('wash-hearts').textContent = hearts;
+    byId('wash-timefill').style.width = Math.max(0, (g.timeLeft / WASH_TIME) * 100) + '%';
+  }
+
+  function spawnWashItem() {
+    var g = washG;
+    var elapsed = 1 - g.timeLeft / WASH_TIME;
+    var r = Math.random();
+    var kind, emoji, hp, vy;
+    if (r < 0.14) {
+      kind = 'soap'; emoji = '🧼'; hp = 1;
+      vy = 11 + Math.random() * 4;
+    } else if (r < 0.32) {
+      kind = 'poop'; emoji = '💩'; hp = 2;
+      vy = 10 + Math.random() * 5;
+    } else {
+      kind = 'grime'; emoji = pick(WASH_GRIME); hp = 1;
+      vy = 13 + Math.random() * 7 + elapsed * 5;
+    }
+    var x = 12 + Math.random() * 76;
+    var el = document.createElement('span');
+    el.className = 'wash-item wash-item--' + kind;
+    el.textContent = emoji;
+    el.style.left = x + '%';
+    el.style.top = '-8%';
+    byId('wash-items').appendChild(el);
+    g.items.push({ el: el, kind: kind, emoji: emoji, x: x, y: -8, vy: vy, hp: hp, wobble: Math.random() * Math.PI * 2 });
+    g.spawnGap = Math.max(0.56, 0.84 - elapsed * 0.18);
+  }
+
+  function removeWashEl(g, arr, idx) {
+    var it = arr[idx];
+    if (it && it.el && it.el.parentNode) it.el.parentNode.removeChild(it.el);
+    arr.splice(idx, 1);
+  }
+
+  function washPop(text, x, y, cls) {
+    var layer = byId('wash-items');
+    var s = document.createElement('span');
+    s.className = 'wash-pop ' + (cls || '');
+    s.textContent = text;
+    s.style.left = x + '%';
+    s.style.top = Math.min(86, y) + '%';
+    layer.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 680);
+  }
+
+  function fireWashDrop(g) {
+    var xs = g.twinT > 0 ? [clamp(g.petX - 5.5, 6, 94), clamp(g.petX + 5.5, 6, 94)] : [g.petX];
+    for (var i = 0; i < xs.length; i++) {
+      var x = xs[i];
+      var el = document.createElement('span');
+      el.className = 'wash-drop';
+      el.textContent = '💧';
+      el.style.left = x + '%';
+      el.style.top = '78%';
+      byId('wash-items').appendChild(el);
+      g.drops.push({ el: el, x: x, y: 78, vy: 108 });
+    }
+  }
+
+  function washHitItem(g, idx, dx, dy) {
+    var it = g.items[idx];
+    if (!it) return;
+    it.hp -= 1;
+    if (it.hp > 0) {
+      washPop('💦', it.x, it.y, 'is-good');
+      if (it.el) { it.el.classList.remove('is-hit'); void it.el.offsetWidth; it.el.classList.add('is-hit'); }
+      Sound.play('pop');
+      return;
+    }
+    removeWashEl(g, g.items, idx);
+    g.combo += 1;
+    g.maxCombo = Math.max(g.maxCombo, g.combo);
+    if (it.kind === 'soap') {
+      var soapGain = 3 + (g.combo % 5 === 0 ? 1 : 0);
+      g.score += soapGain;
+      g.twinT = 8;
+      washPop('🧼 +' + soapGain + ' · 2줄 물대포!', it.x, it.y, 'is-gold');
+      flashArena('wash-flash', 'is-gold');
+      Sound.play('heart');
+    } else {
+      var gain = (it.kind === 'poop' ? 2 : 1) + (g.combo % 5 === 0 ? 1 : 0);
+      g.score += gain;
+      washPop('🫧 +' + gain, it.x, it.y, it.kind === 'poop' ? 'is-gold' : 'is-good');
+      if (it.kind === 'poop') flashArena('wash-flash', 'is-good');
+      Sound.play('pop');
+      byId('wash-face').textContent = '😆';
+      var petEl = byId('wash-pet');
+      petEl.classList.remove('is-happy'); void petEl.offsetWidth; petEl.classList.add('is-happy');
+      clearTimeout(g.faceTimer);
+      g.faceTimer = setTimeout(function () {
+        if (washG === g && !g.finished) byId('wash-face').textContent = '😄';
+      }, 420);
+    }
+    updateWashHud();
+  }
+
+  function washFrame(now) {
+    var g = washG;
+    if (!g || !g.running || g.finished) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - g.last) / 1000));
+    g.last = now;
+    g.timeLeft -= dt;
+    if (g.timeLeft <= 0) {
+      g.timeLeft = 0;
+      updateWashHud();
+      endWashGame('time');
+      return;
+    }
+    if (g.twinT > 0) g.twinT = Math.max(0, g.twinT - dt);
+
+    var dir = (g.input.right ? 1 : 0) - (g.input.left ? 1 : 0);
+    if (dir !== 0) {
+      g.petX = clamp(g.petX + dir * 86 * dt, 8, 92);
+      positionWashPet();
+    }
+
+    /* 기본 자동 연사 + 💦 버튼(또는 Space)을 꾹 누르면 빠른 연사 */
+    g.autoT -= dt;
+    if (g.autoT <= 0) { fireWashDrop(g); g.autoT = 0.55; }
+    if (g.input.shoot) {
+      g.shotCd -= dt;
+      if (g.shotCd <= 0) { fireWashDrop(g); g.shotCd = 0.16; }
+    } else {
+      g.shotCd = 0;
+    }
+
+    g.spawnIn -= dt;
+    if (g.spawnIn <= 0) { spawnWashItem(); g.spawnIn = g.spawnGap; }
+
+    /* 물방울 위로 이동 + 얼룩/비누와 충돌 */
+    for (var i = g.drops.length - 1; i >= 0; i--) {
+      var d = g.drops[i];
+      d.y -= d.vy * dt;
+      if (d.y < -6) { removeWashEl(g, g.drops, i); continue; }
+      d.el.style.top = d.y + '%';
+      var hitIdx = -1;
+      for (var j = g.items.length - 1; j >= 0; j--) {
+        var it = g.items[j];
+        if (Math.abs(it.x - d.x) <= 9.5 && Math.abs(it.y - d.y) <= 8.5) { hitIdx = j; break; }
+      }
+      if (hitIdx >= 0) {
+        removeWashEl(g, g.drops, i);
+        washHitItem(g, hitIdx, d.x, d.y);
+        if (g.finished) return;
+      }
+    }
+
+    /* 얼룩 아래로 이동. 바닥까지 내려오면 하트 -1 (다 잃으면 그때까지 보상) */
+    for (var k = g.items.length - 1; k >= 0; k--) {
+      var it2 = g.items[k];
+      it2.y += it2.vy * dt;
+      it2.el.style.top = it2.y + '%';
+      if (it2.y >= 88) {
+        removeWashEl(g, g.items, k);
+        g.hearts -= 1;
+        g.combo = 0;
+        flashArena('wash-flash', 'is-bad');
+        washPop('💦 앗!', it2.x, 82, 'is-bad');
+        var pet2 = byId('wash-pet');
+        pet2.classList.remove('is-hit'); void pet2.offsetWidth; pet2.classList.add('is-hit');
+        Sound.play('missSfx');
+        updateWashHud();
+        if (g.hearts <= 0) { endWashGame('hurt'); return; }
+      }
+    }
+
+    updateWashHud();
+    g.raf = requestAnimationFrame(washFrame);
+  }
+
+  function endWashGame(reason) {
+    var g = washG;
+    if (!g || g.finished) return;
+    g.finished = true;
+    g.running = false;
+    cancelAnimationFrame(g.raf);
+    var cur = state.current;
+    var score = g.score;
+    var hadPoop = cur ? (cur.poops || 0) > 0 : false;
+    /* 씻기기 보상: 점수에 따라 청결도 +24~50 · 응가 모두 치우기 · 행복도 +4~10 · 성장도 +8~16 */
+    var cleanGain = clamp(24 + score * 2, 24, 50);
+    var hap = clamp(4 + Math.floor(score / 2), 4, 10);
+    var exp = clamp(8 + Math.floor(score / 2), 8, 16);
+    if (cur && !g.rewarded) {
+      g.rewarded = true;
+      cur.stats.clean = clamp(cur.stats.clean + cleanGain, 0, 100);
+      cur.poops = 0;
+      cur.digest = 0;
+      cur.stats.happiness = clamp(cur.stats.happiness + hap, 0, 100);
+      markCare(cur, 'clean');
+      addExp(cur, exp);
+      saveState();
+      renderHearts(-1);
+      updateDynamic();
+    }
+    var title;
+    if (reason === 'hurt') title = '💦 아쉽지만 반짝반짝해졌어!';
+    else if (score >= 14) title = '🌟 반짝반짝 대청소 대성공!';
+    else if (score >= 7) title = '🎉 거품이 보글보글!';
+    else title = '🫧 물대포 첫 발사!';
+    byId('wash-result-title').textContent = title;
+    byId('wash-result-text').textContent = '씻은 수 ' + score + '개! (청결도 +' + cleanGain + ' · 성장도 +' + exp + ' · 행복도 +' + hap + ')';
+    byId('wash-result').hidden = false;
+    var lines = hadPoop
+      ? ['보글보글! 💩도 싹 치우고 반짝반짝! 🫧', '물대포 팡팡! 💩 싹 치우고 뽀송뽀송! ✨']
+      : ['보글보글! 깨끗해진 기분 최고야! 🫧', '반짝반짝! 뽀송뽀송해졌어! ✨'];
+    pendingGameReaction = { anim: 'anim-bath', fx: ['🫧', '💦', '✨'], mood: '😌', line: pick(lines) };
+    Sound.play(reason === 'hurt' ? 'gameLose' : 'gameWin');
+  }
+
+  function closeWashGame() {
+    washClearHold();
+    if (washG) {
+      washG.running = false;
+      cancelAnimationFrame(washG.raf);
+      clearTimeout(washG.faceTimer);
+    }
+    washG = null;
+    byId('wash-items').innerHTML = '';
+    byId('wash-result').hidden = true;
+    closeModal('modal-wash');
     Sound.play('click');
     finishGameReturn();
   }
@@ -3491,6 +3831,17 @@
     if (pw) pw.hidden = !g.superBall;
   }
 
+  /* 버블버블 조작 버튼 눌림 상태 초기화 (층 시작·게임 종료·창 전환 시 끊김 방지) */
+  function bubbleClearHold() {
+    var btns = document.querySelectorAll('.bubble-pad.is-on');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-on');
+    if (bubbleG && bubbleG.input) {
+      bubbleG.input.left = false;
+      bubbleG.input.right = false;
+      bubbleG.input.jump = false;
+    }
+  }
+
   function openBubbleGame() {
     var cur = state.current;
     if (!cur || isEvolving) return;
@@ -3509,6 +3860,7 @@
     if (!cur) return;
     var fi = clamp(floorIndex, 0, BUBBLE_FLOORS.length - 1);
     var floor = BUBBLE_FLOORS[fi];
+    bubbleClearHold();
     if (bubbleG) {
       bubbleG.running = false;
       cancelAnimationFrame(bubbleG.raf);
@@ -3893,6 +4245,7 @@
   }
 
   function closeBubbleGame() {
+    bubbleClearHold();
     if (bubbleG) {
       bubbleG.running = false;
       cancelAnimationFrame(bubbleG.raf);
@@ -5016,25 +5369,45 @@
       if (!card) return;
       var mg = card.getAttribute('data-minigame');
       if (mg === 'rps') openGame();
-      else if (mg === 'catch') openCatchGame();
       else if (mg === 'direction') openDirectionGame();
     });
 
+    /* 미니게임 조작 버튼·게임 화면: 길게 눌러도 브라우저 컨텍스트 메뉴·텍스트 선택·드래그 팝업이 뜨지 않게 */
+    function lockGameLongPress(el) {
+      if (!el) return;
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      el.addEventListener('selectstart', function (e) { e.preventDefault(); });
+      el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    }
+    ['modal-bubble', 'modal-snake', 'modal-catch', 'modal-wash', 'modal-direction', 'modal-exercise', 'modal-adventure', 'modal-games', 'modal-game'].forEach(function (id) {
+      lockGameLongPress(byId(id));
+    });
+    var gameControlEls = document.querySelectorAll('.bubble-controls, .bubble-pad, .snake-dpad, .snake-dpad__btn, .arcade-controls, .arcade-pad, .arcade-arena, .ex-arena, .wash-controls, .wash-pad, .wash-arena, .game-picks, .game-pick, .minigame-card');
+    for (var gi = 0; gi < gameControlEls.length; gi++) lockGameLongPress(gameControlEls[gi]);
+
     /* 나무열매 받기: 좌우 버튼(꾹 누르기) + 방향키 + 드래그 */
     function bindHoldControl(btn, side) {
+      var holdId = null;
+      function release(e) {
+        if (e && e.pointerId !== undefined && holdId !== null && e.pointerId !== holdId) return;
+        holdId = null;
+        btn.classList.remove('is-on');
+        if (!catchG) return;
+        if (side === 'left') catchG.keyLeft = false;
+        else catchG.keyRight = false;
+      }
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        holdId = e.pointerId;
         try { btn.setPointerCapture(e.pointerId); } catch (err) {}
         if (!catchG) return;
         if (side === 'left') catchG.keyLeft = true;
         else catchG.keyRight = true;
+        btn.classList.add('is-on');
       });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
-        btn.addEventListener(ev, function () {
-          if (!catchG) return;
-          if (side === 'left') catchG.keyLeft = false;
-          else catchG.keyRight = false;
-        });
+        btn.addEventListener(ev, release);
       });
     }
     bindHoldControl(byId('catch-left'), 'left');
@@ -5063,8 +5436,80 @@
         if (catchG && catchG.dragId === e.pointerId) catchG.dragId = null;
       });
     });
-    byId('catch-retry').addEventListener('click', function (e) { e.stopPropagation(); startCatchGame(); });
+    byId('catch-retry').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var cur = state.current;
+      if (cur && cur.stats.fullness >= 95) {
+        Sound.play('error');
+        toast('배불러~ 더는 못 먹어!');
+        closeCatchGame();
+        return;
+      }
+      startCatchGame();
+    });
     byId('catch-ok').addEventListener('click', function (e) { e.stopPropagation(); closeCatchGame(); });
+
+    /* 물대포 팡팡: ◀ ▶ 이동(꾹 누르기) · 💦 물대포 연사(꾹 누르기) · 아레나 드래그 */
+    function bindWashHold(btn, key) {
+      var holdId = null;
+      function release(e) {
+        if (e && e.pointerId !== undefined && holdId !== null && e.pointerId !== holdId) return;
+        holdId = null;
+        btn.classList.remove('is-on');
+        if (washG && washG.input) washG.input[key] = false;
+      }
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        holdId = e.pointerId;
+        try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+        if (!washG || washG.finished) return;
+        washG.input[key] = true;
+        btn.classList.add('is-on');
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+        btn.addEventListener(ev, release);
+      });
+    }
+    bindWashHold(byId('wash-btn-left'), 'left');
+    bindWashHold(byId('wash-btn-right'), 'right');
+    bindWashHold(byId('wash-btn-shoot'), 'shoot');
+    var washArenaEl = byId('wash-arena');
+    function washDragTo(e) {
+      if (!washG) return;
+      var r = washArenaEl.getBoundingClientRect();
+      if (!r.width) return;
+      washG.petX = clamp(((e.clientX - r.left) / r.width) * 100, 8, 92);
+      positionWashPet();
+    }
+    washArenaEl.addEventListener('pointerdown', function (e) {
+      if (!washG || !washG.running || washG.finished) return;
+      if (e.target && e.target.closest && e.target.closest('.arcade-result')) return;
+      washG.dragId = e.pointerId;
+      washDragTo(e);
+      try { washArenaEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    washArenaEl.addEventListener('pointermove', function (e) {
+      if (!washG || washG.dragId !== e.pointerId) return;
+      washDragTo(e);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      washArenaEl.addEventListener(ev, function (e) {
+        if (washG && washG.dragId === e.pointerId) washG.dragId = null;
+      });
+    });
+    byId('wash-retry').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var cur = state.current;
+      if (cur && cur.stats.clean >= 95 && (cur.poops || 0) === 0) {
+        Sound.play('error');
+        toast('이미 반짝반짝 깨끗해!');
+        closeWashGame();
+        return;
+      }
+      startWashGame();
+    });
+    byId('wash-ok').addEventListener('click', function (e) { e.stopPropagation(); closeWashGame(); });
 
     /* 좌우 방향 맞추기 */
     byId('dir-left').addEventListener('click', function () { answerDirection('left'); });
@@ -5142,20 +5587,30 @@
     });
     byId('snake-ok').addEventListener('click', function (e) { e.stopPropagation(); closeSnakeGame(); });
 
-    /* 포켓볼 버블버블: 터치 버튼(꿹 누르기) · 결과 버튼 */
+    /* 포켓볼 버블버블: 터치 버튼(꾹 누르기) · 결과 버튼 */
     function bindBubbleHold(btn, key) {
+      var holdId = null;
+      function release(e) {
+        if (e && e.pointerId !== undefined && holdId !== null && e.pointerId !== holdId) return;
+        holdId = null;
+        btn.classList.remove('is-on');
+        if (bubbleG && bubbleG.input) bubbleG.input[key] = false;
+      }
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        holdId = e.pointerId;
         try { btn.setPointerCapture(e.pointerId); } catch (err) {}
         if (!bubbleG || bubbleG.finished) return;
         bubbleG.input[key] = true;
         btn.classList.add('is-on');
       });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
-        btn.addEventListener(ev, function () {
-          btn.classList.remove('is-on');
-          if (bubbleG) bubbleG.input[key] = false;
-        });
+        btn.addEventListener(ev, release);
+      });
+      btn.addEventListener('pointerleave', function (e) {
+        /* 마우스로 누르지 않은 채 버튼 밖으로 나간 경우만 정리 (터치 캡처 중에는 계속 유지) */
+        if (e.pointerType === 'mouse' && e.buttons === 0) release(e);
       });
     }
     bindBubbleHold(byId('bubble-btn-left'), 'left');
@@ -5215,7 +5670,7 @@
         });
       })(closeBtns[i]);
     }
-    ['modal-box', 'modal-settings', 'modal-game', 'modal-games', 'modal-catch', 'modal-direction', 'modal-exercise', 'modal-adventure', 'modal-snake', 'modal-bubble'].forEach(function (id) {
+    ['modal-box', 'modal-settings', 'modal-game', 'modal-games', 'modal-catch', 'modal-wash', 'modal-direction', 'modal-exercise', 'modal-adventure', 'modal-snake', 'modal-bubble'].forEach(function (id) {
       byId(id).addEventListener('click', function (e) {
         if (e.target !== byId(id)) return;
         routeModalClose(id);
@@ -5243,6 +5698,7 @@
         else if (!byId('modal-bubble').hidden) closeBubbleGame();
         else if (!byId('modal-adventure').hidden) closeAdventureMenu();
         else if (!byId('modal-catch').hidden) closeCatchGame();
+        else if (!byId('modal-wash').hidden) closeWashGame();
         else if (!byId('modal-direction').hidden) closeDirectionGame();
         else if (!byId('modal-exercise').hidden) closeExercise();
         else if (!byId('modal-game').hidden) closeGame();
@@ -5291,6 +5747,20 @@
         }
         return;
       }
+      if (!byId('modal-wash').hidden) {
+        var wk = e.key;
+        if (wk === 'ArrowLeft' || wk === 'a' || wk === 'A') {
+          e.preventDefault();
+          if (washG && washG.running && !washG.finished) washG.input.left = true;
+        } else if (wk === 'ArrowRight' || wk === 'd' || wk === 'D') {
+          e.preventDefault();
+          if (washG && washG.running && !washG.finished) washG.input.right = true;
+        } else if (wk === ' ' || wk === 'Spacebar' || wk === 'ArrowUp' || wk === 'w' || wk === 'W') {
+          e.preventDefault();
+          if (washG && washG.running && !washG.finished) washG.input.shoot = true;
+        }
+        return;
+      }
       if (!byId('modal-direction').hidden) {
         if (e.key === 'ArrowLeft') { e.preventDefault(); answerDirection('left'); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); answerDirection('right'); }
@@ -5309,17 +5779,39 @@
         else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') bubbleG.input.right = false;
         else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ' || e.key === 'Spacebar') bubbleG.input.jump = false;
       }
-      if (!catchG) return;
+      if (!catchG) {
+        if (washG && washG.input) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') washG.input.left = false;
+          else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') washG.input.right = false;
+          else if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') washG.input.shoot = false;
+        }
+        return;
+      }
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') catchG.keyLeft = false;
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') catchG.keyRight = false;
+      if (washG && washG.input) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') washG.input.left = false;
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') washG.input.right = false;
+        else if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') washG.input.shoot = false;
+      }
     });
 
     /* 첫 터치에 오디오 잠금 해제 */
     document.addEventListener('pointerdown', function () { Sound.unlock(); }, { passive: true });
 
+    /* 창을 벗어나거나 앱이 가려질 때 눌림 상태가 남지 않게 */
+    window.addEventListener('blur', function () {
+      bubbleClearHold();
+      catchClearHold();
+      washClearHold();
+    });
+
     document.addEventListener('visibilitychange', function () {
       var cur = state.current;
       if (document.visibilityState === 'hidden') {
+        bubbleClearHold();
+        catchClearHold();
+        washClearHold();
         if (cur) {
           applyElapsed(cur, (Date.now() - (cur.lastTick || Date.now())) / 1000, false);
           saveState();
@@ -5344,6 +5836,7 @@
     else if (id === 'modal-snake') closeSnakeGame();
     else if (id === 'modal-bubble') closeBubbleGame();
     else if (id === 'modal-catch') closeCatchGame();
+    else if (id === 'modal-wash') closeWashGame();
     else if (id === 'modal-direction') closeDirectionGame();
     else if (id === 'modal-exercise') closeExercise();
     else {

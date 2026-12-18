@@ -672,12 +672,7 @@
         <button class="icon-btn" data-close="modal-games" type="button" aria-label="게임 선택 닫기">✕</button>
       </header>
       <p class="game-desc">놀고 싶은 게임을 골라 봐! 놀면 <b>행복도</b>와 <b>성장도</b>가 쑥쑥 올라가~</p>
-      <div class="minigame-grid">
-        <button class="minigame-card minigame-card--catch" type="button" data-minigame="catch">
-          <span class="minigame-card__icon">🍎</span>
-          <span class="minigame-card__title">나무열매 받기</span>
-          <span class="minigame-card__desc">떨어지는 열매를 받고 돌·폭탄은 피해! (15초)</span>
-        </button>
+      <div class="minigame-grid minigame-grid--two">
         <button class="minigame-card minigame-card--direction" type="button" data-minigame="direction">
           <span class="minigame-card__icon">⬅️➡️</span>
           <span class="minigame-card__title">좌우 방향 맞추기</span>
@@ -722,11 +717,50 @@
           </div>
         </div>
       </div>
-      <p class="game-help"><b>◀ ▶</b> 버튼을 누르고 있거나 드래그·방향키로 움직여! 열매를 받고 돌·폭탄은 피해!</p>
+      <p class="game-help"><b>◀ ▶</b> 버튼을 누르고 있거나 드래그·방향키로 움직여! 열매를 받으면 냠냠! 포만감이 쑥쑥 올라! 돌·폭탄은 피해!</p>
       <div class="arcade-controls">
         <button class="arcade-pad" id="catch-left" type="button" aria-label="왼쪽으로 이동">◀</button>
         <div class="arcade-combo" id="catch-combo">🔥 콤보 0</div>
         <button class="arcade-pad" id="catch-right" type="button" aria-label="오른쪽으로 이동">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미니게임: 물대포 팡팡 (씻기기) -->
+  <div class="modal" id="modal-wash" hidden role="dialog" aria-modal="true" aria-labelledby="wash-title">
+    <div class="modal__card modal__card--arcade modal__card--wash">
+      <header class="modal__head">
+        <h2 id="wash-title">💦 물대포 팡팡!</h2>
+        <button class="icon-btn" data-close="modal-wash" type="button" aria-label="게임 닫기">✕</button>
+      </header>
+      <div class="arcade-hud wash-hud">
+        <span class="arcade-hud__chip">🫧 씻은 수 <b id="wash-score">0</b></span>
+        <span class="arcade-hud__chip" id="wash-hearts" aria-label="남은 하트">❤️❤️❤️</span>
+        <div class="arcade-time"><i id="wash-timefill"></i></div>
+      </div>
+      <div class="arcade-arena wash-arena" id="wash-arena">
+        <div class="wash-items" id="wash-items" aria-hidden="true"></div>
+        <div class="wash-pet" id="wash-pet">
+          <span class="wash-pet__face" id="wash-face">😄</span>
+          <div class="wash-pet__img" id="wash-pet-img"></div>
+        </div>
+        <div class="arcade-flash" id="wash-flash" aria-hidden="true"></div>
+        <div class="arcade-result" id="wash-result" hidden>
+          <p class="arcade-result__title" id="wash-result-title"></p>
+          <p class="arcade-result__text" id="wash-result-text"></p>
+          <div class="arcade-result__btns">
+            <button class="btn btn--small btn--ghost" id="wash-retry" type="button">🔄 한 판 더</button>
+            <button class="btn btn--small btn--primary" id="wash-ok" type="button">좋아! ✨</button>
+          </div>
+        </div>
+      </div>
+      <p class="game-help"><b>◀ ▶</b> 로 움직이고 <b>💦 물대포</b>를 꾹 누르면 물방울이 팡팡! 가만히 있어도 가끔 자동 발사! (키보드 ← → · Space)</p>
+      <div class="arcade-controls wash-controls">
+        <div class="wash-pad-group">
+          <button class="wash-pad wash-pad--move" id="wash-btn-left" type="button" aria-label="왼쪽으로 이동"><span class="wash-pad__icon">◀</span><span class="wash-pad__label">왼쪽</span></button>
+          <button class="wash-pad wash-pad--move" id="wash-btn-right" type="button" aria-label="오른쪽으로 이동"><span class="wash-pad__icon">▶</span><span class="wash-pad__label">오른쪽</span></button>
+        </div>
+        <button class="wash-pad wash-pad--shoot" id="wash-btn-shoot" type="button" aria-label="물대포 발사"><span class="wash-pad__icon">💦</span><span class="wash-pad__label">물대포 팡!</span></button>
       </div>
     </div>
   </div>
