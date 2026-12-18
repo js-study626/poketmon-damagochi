@@ -2736,6 +2736,325 @@ button { font-family: inherit; }
 }
 .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- 운동하기 선택 · 모험 스네이크 ---------- */
+.minigame-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.minigame-card--jump { background: #e3f5d9; }
+.minigame-card--snake { background: #e6ecff; }
+
+.modal__card--snake {
+  width: min(620px, 100%);
+  gap: 8px;
+  overflow-y: auto;
+}
+.snake-hud { flex-wrap: wrap; row-gap: 4px; }
+.snake-stage-chip { background: var(--navy); color: #ffffff; }
+.snake-stage-chip b { color: #ffe14d; }
+.snake-arena {
+  height: clamp(214px, 42dvh, 420px);
+  background: #1b2140;
+  border-radius: 18px;
+  touch-action: none;
+  user-select: none;
+}
+.snake-arena canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.snake-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+}
+.snake-flash.is-zap { animation: snakeFlashZap .55s ease; }
+.snake-flash.is-crash { animation: arcadeFlashBad .34s ease; }
+@keyframes snakeFlashZap {
+  0% { opacity: 0; background: #fff6b0; }
+  25% { opacity: .75; background: #fff6b0; }
+  100% { opacity: 0; background: #fff6b0; }
+}
+
+.snake-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 12px;
+  text-align: center;
+  color: #ffffff;
+  background: rgba(15, 22, 46, .74);
+  backdrop-filter: blur(2px);
+  animation: fadeIn .18s ease;
+}
+.snake-intro[hidden] { display: none !important; }
+.snake-intro__kicker {
+  margin: 0;
+  padding: 1px 10px;
+  font-size: clamp(10px, 1.4vmin, 12.5px);
+  font-weight: 900;
+  color: var(--navy);
+  background: #ffe14d;
+  border-radius: 999px;
+}
+.snake-intro__title {
+  margin: 0;
+  font-size: clamp(20px, 3.4vmin, 30px);
+  font-weight: 900;
+  letter-spacing: -.01em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.snake-intro__desc {
+  margin: 0;
+  font-size: clamp(12px, 1.85vmin, 16px);
+  font-weight: 800;
+  line-height: 1.3;
+  color: #f1f5ff;
+  word-break: keep-all;
+}
+.snake-intro__goal {
+  margin: 0;
+  font-size: clamp(11px, 1.6vmin, 14px);
+  font-weight: 900;
+  color: #ffe14d;
+}
+.snake-intro__tips {
+  margin: 0;
+  font-size: clamp(10px, 1.4vmin, 12.5px);
+  font-weight: 800;
+  color: #cfd8f5;
+  word-break: keep-all;
+}
+.snake-intro__tips:empty { display: none; }
+.snake-start { min-height: 44px; padding: 7px 26px; font-size: clamp(16px, 2.4vmin, 20px); }
+
+.snake-dpad {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(56px, 74px));
+  grid-template-rows: repeat(3, minmax(44px, 52px));
+  justify-content: center;
+  gap: 6px;
+  margin: 0 auto;
+}
+.snake-dpad__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: clamp(18px, 2.6vmin, 24px);
+  font-weight: 900;
+  color: var(--navy);
+  background: #ffffff;
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--navy);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .06s ease, box-shadow .06s ease, background .1s ease;
+}
+.snake-dpad__btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--navy); background: #ffe14d; }
+.snake-dpad__btn--up { grid-area: 1 / 2; }
+.snake-dpad__btn--left { grid-area: 2 / 1; }
+.snake-dpad__center {
+  grid-area: 2 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, 2.6vmin, 24px);
+  opacity: .8;
+}
+.snake-dpad__btn--right { grid-area: 2 / 3; }
+.snake-dpad__btn--down { grid-area: 3 / 2; }
+
+/* 결과 오버레이 (포켓몬 GO 스타일 로켓단 연출) */
+.snake-result-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vmin, 24px);
+  overflow-y: auto;
+  background: rgba(10, 14, 34, .82);
+  backdrop-filter: blur(2px);
+  animation: fadeIn .2s ease;
+}
+.snake-result-bg[hidden] { display: none !important; }
+.snake-result {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(14px, 2.4vmin, 22px);
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(165deg, #262b52 0%, #3a2350 55%, #1c2142 100%);
+  border: 4px solid #ffd23f;
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #0d1024, 0 24px 50px -16px rgba(0, 0, 0, .7);
+  animation: modalIn .22s ease;
+}
+.snake-result.is-fail { border-color: #ff5d8f; }
+.snake-result.is-clear { border-color: #ffd23f; }
+.rocket-talk {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+}
+.rocket-actor {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(84px, 16vmin, 118px);
+  height: clamp(84px, 16vmin, 118px);
+}
+.rocket-svg { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 60%; }
+.rocket-blast {
+  position: absolute;
+  font-size: clamp(13px, 2.2vmin, 18px);
+  opacity: 0;
+  pointer-events: none;
+}
+.rocket-blast--1 { left: -4px; top: 6px; }
+.rocket-blast--2 { right: 0; top: 0; }
+.rocket-blast--3 { right: 10px; bottom: 28px; }
+.snake-result.is-clear .rocket-blast { animation: rocketBlastStar 1.5s .35s ease-out both; }
+.snake-result.is-clear .rocket-blast--2 { animation-delay: .55s; }
+.snake-result.is-clear .rocket-blast--3 { animation-delay: .75s; }
+.snake-result.is-clear .rocket-svg { animation: rocketBlastoff 1.5s .2s cubic-bezier(.45, 0, .75, 1) forwards; }
+.snake-result.is-fail .rocket-svg { animation: rocketTaunt .85s ease-in-out infinite; }
+@keyframes rocketTaunt {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+@keyframes rocketBlastoff {
+  0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+  15% { transform: translate(0, -6px) rotate(-6deg) scale(1.05); opacity: 1; }
+  100% { transform: translate(70px, -150px) rotate(38deg) scale(.35); opacity: 0; }
+}
+@keyframes rocketBlastStar {
+  0% { opacity: 0; transform: translate(0, 10px) scale(.5); }
+  35% { opacity: 1; transform: translate(0, -6px) scale(1.15); }
+  100% { opacity: 0; transform: translate(8px, -34px) scale(.8); }
+}
+.rocket-bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 11px 9px;
+  text-align: left;
+  color: var(--navy);
+  background: #fffdf4;
+  border: 3px solid var(--navy);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+}
+.rocket-bubble::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  bottom: 16px;
+  border-width: 8px 11px 8px 0;
+  border-style: solid;
+  border-color: transparent var(--navy) transparent transparent;
+}
+.rocket-bubble::after {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 18px;
+  border-width: 6px 9px 6px 0;
+  border-style: solid;
+  border-color: transparent #fffdf4 transparent transparent;
+}
+.rocket-name {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding: 1px 8px;
+  font-size: clamp(10px, 1.4vmin, 12px);
+  font-weight: 900;
+  color: #ffffff;
+  background: #e11d48;
+  border-radius: 999px;
+}
+.snake-result.is-clear .rocket-name { background: #2f7fd1; }
+.rocket-line {
+  margin: 0;
+  font-size: clamp(12.5px, 1.9vmin, 16px);
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.snake-result__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 6px;
+  font-size: clamp(12px, 1.8vmin, 15px);
+  font-weight: 900;
+  color: #ffe14d;
+  background: rgba(255, 225, 77, .16);
+  border: 2px solid #ffd23f;
+  border-radius: 999px;
+  animation: badgePop .6s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes badgePop {
+  0% { opacity: 0; transform: scale(.4) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.snake-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffd23f, 0 3px 0 rgba(0, 0, 0, .3);
+}
+.snake-medal--gray { background: radial-gradient(circle at 35% 30%, #f2f4f8, #9aa3b2 60%, #6c7686); }
+.snake-medal--rocket { background: radial-gradient(circle at 35% 30%, #ff8ba7, #e11d48 60%, #8f1233); }
+.snake-result__title {
+  margin: 2px 0 0;
+  font-size: clamp(17px, 2.9vmin, 25px);
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  word-break: keep-all;
+}
+.snake-result__text {
+  margin: 0;
+  font-size: clamp(11.5px, 1.75vmin, 14.5px);
+  font-weight: 800;
+  line-height: 1.35;
+  color: #dbe4ff;
+  word-break: keep-all;
+}
+.snake-result__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.snake-result__btns .btn { min-height: 42px; }
+
 /* ---------- 10. 세로 화면 (portrait) ---------- */
 @media (orientation: portrait) {
   .egg-layout {
@@ -2940,12 +3259,36 @@ button { font-family: inherit; }
   .arcade-result__title { font-size: 17px; }
   .arcade-result__text { font-size: 12px; }
   .arcade-result__btns .btn { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+
+  /* 모험 스네이크: 작은 화면 압축 */
+  .minigame-grid--two { grid-template-columns: 1fr; }
+  .snake-arena { height: clamp(190px, 31dvh, 280px); border-width: 2.5px; border-radius: 15px; }
+  .snake-dpad { grid-template-columns: repeat(3, minmax(52px, 66px)); grid-template-rows: repeat(3, minmax(42px, 48px)); gap: 5px; }
+  .snake-dpad__btn { border-width: 2.5px; border-radius: 14px; box-shadow: 0 3px 0 var(--navy); font-size: 19px; }
+  .snake-intro__desc { font-size: 12px; }
+  .snake-intro__title { font-size: 20px; }
+  .snake-start { min-height: 40px; padding: 6px 20px; font-size: 15px; }
+  .snake-result-bg { padding: 10px 8px; }
+  .snake-result { padding: 13px 11px; gap: 6px; border-width: 3px; border-radius: 20px; }
+  .rocket-actor { width: 82px; height: 82px; }
+  .rocket-line { font-size: 12.5px; }
+  .snake-result__btns .btn { min-height: 38px; padding: 6px 11px; font-size: 12.5px; }
 }
 
 @media (orientation: landscape) and (max-height: 620px) {
   .logo-kicker { display: none; }
   .title-wrap { gap: 5px; }
   .handheld { height: auto; min-height: 100%; }
+  .modal__card--snake { gap: 4px; }
+  .snake-arena { height: clamp(150px, 30dvh, 220px); }
+  .snake-dpad { grid-template-columns: repeat(3, minmax(44px, 56px)); grid-template-rows: repeat(3, minmax(32px, 38px)); gap: 4px; }
+  .snake-dpad__btn { font-size: 15px; border-width: 2.5px; border-radius: 12px; box-shadow: 0 3px 0 var(--navy); }
+  .snake-dpad__center { font-size: 15px; }
+  .game-help { font-size: 10.5px; }
+  .snake-start { min-height: 36px; padding: 4px 18px; font-size: 14px; }
+  .snake-intro { gap: 1px; padding: 4px 8px; }
+  .snake-intro__title { font-size: 18px; }
+  .snake-intro__desc { font-size: 11.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

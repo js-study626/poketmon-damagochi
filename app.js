@@ -8,7 +8,8 @@
    · 상태·케어에 따른 표정 배지 · 말풍선 · 이펙트 · 전용 모션
    · 단계별 맞춤 메뉴 (알: 온기/닦기/노래/토닥 · 포켓몬: 밥/놀이(고전 미니게임)/씻기/운동(줄넘기))
    · 놀아주기: 나무열매 받기 · 좌우 방향 맞추기 · 가위바위보
-   · 체력 회복: 🌙 재우기 대신 🏃 운동하기(줄넘기 미니게임)
+   · 체력 회복: 🏃 운동하기 (줄넘기 · 모험 스네이크 3단계 스토리 미니게임)
+     · 1판 상록숲 → 2판 회색체육관(바위·황금열매·회색배지) → 3판 로켓단 결전(그물 함정·피카츄 10만볼트·격퇴 배지)
    · localStorage 'poketama.v1' 하위 호환 + JSON 백업/복원
    ========================================================== */
 (function () {
@@ -273,7 +274,7 @@
       settings: { muted: false },
       current: null,
       box: [],
-      stats: { cared: 0, hatched: 0 }
+      stats: { cared: 0, hatched: 0, snakeBest: 0, snakeClears: 0 }
     };
   }
 
@@ -338,6 +339,16 @@
     return out;
   }
 
+  function sanitizeBadges(raw) {
+    var out = [];
+    if (!Array.isArray(raw)) return out;
+    for (var i = 0; i < raw.length && out.length < 8; i++) {
+      var b = raw[i];
+      if ((b === 'gray' || b === 'rocket') && out.indexOf(b) < 0) out.push(b);
+    }
+    return out;
+  }
+
   function sanitizePet(p) {
     if (!isObj(p)) return null;
     if (!EGGS[p.eggType]) return null;
@@ -374,6 +385,7 @@
       poops: stage > 0 ? toInt(p.poops, 0, 0, 3) : 0,
       digest: stage > 0 ? toInt(p.digest, 0, 0, 9) : 0,
       trainCount: stage > 0 ? toInt(p.trainCount, 0, 0, 99999) : 0,
+      badges: sanitizeBadges(p.badges), /* v3.1: 회색배지·로켓단 격퇴 배지 — 옛 저장에는 없으므로 빈 배열 기본값 */
       lastTick: typeof p.lastTick === 'number' && isFinite(p.lastTick) ? p.lastTick : Date.now()
     };
     syncHearts(pet);
@@ -397,6 +409,8 @@
     if (isObj(raw.stats)) {
       st.stats.cared = toInt(raw.stats.cared, 0, 0, 9999999);
       st.stats.hatched = toInt(raw.stats.hatched, 0, 0, 9999999);
+      st.stats.snakeBest = toInt(raw.stats.snakeBest, 0, 0, 9999999);
+      st.stats.snakeClears = toInt(raw.stats.snakeClears, 0, 0, 9999999);
     }
     return st;
   }
@@ -481,6 +495,9 @@
       good: { wave: 'triangle', vol: 0.08, notes: [[659, 0.06], [880, 0.09]] },
       missSfx: { wave: 'sawtooth', vol: 0.05, notes: [[220, 0.08], [165, 0.12]] },
       charge: { wave: 'triangle', vol: 0.09, notes: [[440, 0.08], [554, 0.08], [659, 0.12], [880, 0.2]] },
+      snakeEat: { wave: 'square', vol: 0.07, notes: [[784, 0.05], [1047, 0.09]] },
+      zap: { wave: 'sawtooth', vol: 0.07, notes: [[1319, 0.04], [880, 0.04], [1568, 0.05], [659, 0.12]] },
+      snakeCrash: { wave: 'sawtooth', vol: 0.07, notes: [[330, 0.08], [220, 0.12], [165, 0.2]] },
       gameWin: { wave: 'square', vol: 0.07, notes: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.16]] },
       gameDraw: { wave: 'triangle', vol: 0.08, notes: [[523, 0.08], [523, 0.08], [392, 0.14]] },
       gameLose: { wave: 'triangle', vol: 0.08, notes: [[392, 0.1], [330, 0.16]] },
@@ -564,6 +581,16 @@
 
   function eggName(pet) {
     return EGGS[pet.eggType] ? EGGS[pet.eggType].name : '알';
+  }
+
+  var BADGE_NAMES = { gray: '회색배지', rocket: '로켓단 격퇴 배지' };
+  function badgesTextOf(pet) {
+    var list = pet && Array.isArray(pet.badges) ? pet.badges : [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      if (BADGE_NAMES[list[i]]) out.push(BADGE_NAMES[list[i]]);
+    }
+    return out.join(' · ');
   }
 
   function artworkSrc(dexId) { return 'assets/artwork/' + dexId + '.png'; }
@@ -832,6 +859,7 @@
       poops: 0,
       digest: 0,
       trainCount: 0,
+      badges: [],
       lastTick: now
     };
     return pet;
@@ -1129,7 +1157,9 @@
       meta.textContent = '🥚 ' + eggName(cur) + ' · 돌봄 ' + cur.cares + '번 · 부화 ' + Math.floor(cur.exp) + '%';
     } else {
       var sp = speciesAt(cur);
-      meta.textContent = (sp ? sp.name : '???') + ' · ' + stageChipText(cur) + ' · 돌봄 ' + cur.cares + '번';
+      var badgeText = badgesTextOf(cur);
+      meta.textContent = (sp ? sp.name : '???') + ' · ' + stageChipText(cur) + ' · 돌봄 ' + cur.cares + '번' +
+        (badgeText ? ' · 🏅 ' + badgeText : '');
     }
   }
 
@@ -1309,7 +1339,7 @@
     if (care.kind === 'feed') doFeed(cur, care);
     else if (care.kind === 'play') openPlayMenu();
     else if (care.kind === 'bath') doBath(cur, care);
-    else if (care.kind === 'train') openExercise();
+    else if (care.kind === 'train') openTrainMenu();
   }
 
   function doEggCare(care, cur) {
@@ -2232,6 +2262,1008 @@
     finishGameReturn();
   }
 
+  /* ---------- 13-f. 운동하기 선택 (줄넘기 · 모험 스네이크) ---------- */
+  function openTrainMenu() {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (isModalOpen()) return;
+    Sound.play('click');
+    openModal('modal-train');
+  }
+
+  function closeTrainMenu() {
+    closeModal('modal-train');
+    Sound.play('click');
+  }
+
+  /* ---------- 13-g. 운동 미니게임: 모험 스네이크 (3단계 스토리) ----------
+     1판 상록숲(동료 5) → 2판 회색체육관(동료 8 · 바위 3 · 황금열매 · 회색배지)
+     → 3판 로켓단 결전(동료 10 · 그물 함정 · 피카츄 10만볼트 · 로켓단 격퇴 배지)
+     대장(머리) = 지금 키우는 포켓몬, 먹이를 먹으면 1세대 친구가 뒤따라온다. */
+  var SNAKE_COLS = 17;
+  var SNAKE_ROWS = 12;
+  var SNAKE_TRAP_WARN = 0.6;
+  var SNAKE_TRAP_LIFE = 4.4;
+  var SNAKE_TRAP_TOTAL = SNAKE_TRAP_WARN + 3.8;
+  var SNAKE_GOLD_TTL = 5.5;
+  var SNAKE_ZAP_TTL = 6.5;
+  var SNAKE_DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+
+  var SNAKE_COMPANIONS = [
+    { dexId: 1, name: '이상해씨' }, { dexId: 4, name: '파이리' }, { dexId: 7, name: '꼬부기' },
+    { dexId: 25, name: '피카츄' }, { dexId: 12, name: '버터플' }, { dexId: 39, name: '푸린' },
+    { dexId: 16, name: '구구' }, { dexId: 10, name: '캐터피' }, { dexId: 35, name: '삐삐' },
+    { dexId: 26, name: '라이츄' }, { dexId: 29, name: '니드런♀' }, { dexId: 32, name: '니드런♂' },
+    { dexId: 63, name: '캐이시' }, { dexId: 66, name: '알통몬' }, { dexId: 74, name: '꼬마돌' },
+    { dexId: 92, name: '고오스' }, { dexId: 172, name: '피츄' }, { dexId: 175, name: '토게피' },
+    { dexId: 179, name: '메리프' }, { dexId: 183, name: '마릴' }, { dexId: 220, name: '꾸꾸리' },
+    { dexId: 371, name: '아공이' }, { dexId: 252, name: '나무지기' }, { dexId: 152, name: '치코리타' },
+    { dexId: 155, name: '브케인' }, { dexId: 158, name: '리아코' }, { dexId: 147, name: '미뇽' },
+    { dexId: 113, name: '럭키' }
+  ];
+
+  var SNAKE_STAGES = [
+    { id: 1, label: '1판', name: '상록숲', goal: 5, stepMs: 290, theme: 'forest',
+      intro: '태초마을 출발! 상록숲에서 친구들을 모으자!',
+      rocks: [], traps: false, golden: false, zap: false,
+      clearEnergy: 6, clearHap: 5, clearExp: 8, badge: null },
+    { id: 2, label: '2판', name: '회색체육관', goal: 8, stepMs: 250, theme: 'gym',
+      intro: '회색체육관에 도착! 바위를 피해서 친구들을 모으자!',
+      rocks: [{ x: 6, y: 2 }, { x: 10, y: 9 }, { x: 13, y: 5 }], traps: false, golden: true, zap: false,
+      clearEnergy: 8, clearHap: 6, clearExp: 10, badge: 'gray' },
+    { id: 3, label: '3판', name: '로켓단 결전', goal: 10, stepMs: 225, theme: 'rocket',
+      intro: '로켓단의 그물 함정을 피해 친구들을 구하자! 피카츄 10만볼트가 도와줄 거야!',
+      rocks: [], traps: true, golden: true, zap: true,
+      clearEnergy: 12, clearHap: 8, clearExp: 14, badge: 'rocket' }
+  ];
+
+  var SNAKE_FOODS = [
+    { kind: 'orain', name: '오랭열매' },
+    { kind: 'razz', name: '자뭉열매' },
+    { kind: 'ball', name: '몬스터볼' }
+  ];
+
+  var SNAKE_TAUNTS = [
+    '크크, 이 정도로 우리 로켓단을 막겠다고? 나무열매는 우리가 가져간다옹!',
+    '냐옹~ 어이쿠, 쿵! 한 번 더 해도 똑같을걸? 야옹!',
+    '크크크, 우리 그물 함정에 딱 걸렸다옹! 다음엔 조심하라옹!',
+    '그 정도 실력이면 로켓단 화장실 청소 담당이다옹! 크하하!',
+    '로켓단은 오늘도 승리! 친구들은 우리가 데려간다옹! 야옹~'
+  ];
+
+  var snakeG = null;
+  var snakeSeq = 0;
+  var snakeImgs = {};
+
+  function snakeImg(dexId) {
+    var key = String(dexId);
+    if (snakeImgs[key]) return snakeImgs[key];
+    var rec = { img: new Image(), ok: false, failed: false };
+    rec.img.onload = function () { rec.ok = true; };
+    rec.img.onerror = function () {
+      if (!rec.failed) {
+        rec.failed = true;
+        rec.img.src = spriteSrc(dexId);
+      }
+    };
+    rec.img.src = artworkSrc(dexId);
+    snakeImgs[key] = rec;
+    return rec;
+  }
+
+  function preloadSnakeImgs(cur) {
+    var sp = speciesAt(cur);
+    if (sp) snakeImg(sp.dexId);
+    for (var i = 0; i < SNAKE_COMPANIONS.length; i++) snakeImg(SNAKE_COMPANIONS[i].dexId);
+    snakeImg(25);
+  }
+
+  function openSnakeGame() {
+    var cur = state.current;
+    if (!cur || isEvolving) return;
+    if (!byId('modal-train').hidden) closeModal('modal-train');
+    pendingGameReaction = null;
+    Sound.play('click');
+    preloadSnakeImgs(cur);
+    openModal('modal-snake');
+    byId('snake-result-bg').hidden = true;
+    startSnakeStage(0, {});
+  }
+
+  function startSnakeStage(stageIndex, opts) {
+    opts = opts || {};
+    var cur = state.current;
+    if (!cur) return;
+    var st = SNAKE_STAGES[clamp(stageIndex, 0, SNAKE_STAGES.length - 1)];
+    if (snakeG) {
+      snakeG.running = false;
+      cancelAnimationFrame(snakeG.raf);
+    }
+    snakeSeq += 1;
+    var sp = speciesAt(cur);
+    var pool = [];
+    for (var i = 0; i < SNAKE_COMPANIONS.length; i++) {
+      if (!sp || SNAKE_COMPANIONS[i].dexId !== sp.dexId) pool.push(SNAKE_COMPANIONS[i]);
+    }
+    for (i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    var g = {
+      seq: snakeSeq, stageIndex: st.id - 1, stage: st,
+      running: false, finished: false, rewarded: false, phase: 'intro',
+      segs: [{ x: 4, y: 6 }], prevSegs: [{ x: 4, y: 6 }],
+      dir: 'right', dirQueue: [],
+      stepAcc: 0, last: 0, raf: 0, time: 0,
+      companions: [], score: 0, bonus: 0,
+      pool: pool,
+      headDex: sp ? sp.dexId : null,
+      headName: sp ? sp.name : cur.name,
+      rocks: st.rocks.map(function (r) { return { x: r.x, y: r.y }; }),
+      food: null, gold: null, zap: null, traps: [],
+      goldNext: 4.5 + Math.random() * 2, zapNext: 5 + Math.random() * 2, trapNext: 2.6,
+      zapFx: 0, pops: [], geom: null
+    };
+    snakeG = g;
+    g.food = snakeSpawnFood(g);
+    byId('snake-result-bg').hidden = true;
+    byId('snake-flash').className = 'snake-flash';
+    updateSnakeHud(g);
+    snakeResize(g);
+    if (opts.skipIntro) {
+      startSnakeRun();
+      return;
+    }
+    g.phase = 'intro';
+    byId('snake-intro-kicker').textContent = st.label + ' · 도전!';
+    byId('snake-intro-title').textContent = st.name;
+    byId('snake-intro-desc').textContent = st.intro;
+    byId('snake-intro-goal').textContent = '🎯 목표: 동료 ' + st.goal + '마리 모으기';
+    var tips = [];
+    if (st.rocks.length) tips.push('🪨 바위 피하기');
+    if (st.golden) tips.push('🌟 황금 나무열매 보너스');
+    if (st.traps) tips.push('🕸 로켓단 그물 함정 주의');
+    if (st.zap) tips.push('⚡ 피카츄 10만볼트 아이템');
+    if ((state.stats.snakeBest || 0) > 0) tips.push('🏆 최고 ' + state.stats.snakeBest + '점');
+    byId('snake-intro-tips').textContent = tips.join(' · ');
+    byId('snake-intro').hidden = false;
+    drawSnake(g, 0);
+  }
+
+  function startSnakeRun() {
+    var g = snakeG;
+    if (!g || g.finished) return;
+    byId('snake-intro').hidden = true;
+    byId('snake-result-bg').hidden = true;
+    g.phase = 'playing';
+    g.running = true;
+    g.last = performance.now();
+    g.stepAcc = 0;
+    Sound.play('play');
+    g.raf = requestAnimationFrame(snakeFrame);
+  }
+
+  function updateSnakeHud(g) {
+    if (!g) return;
+    byId('snake-stage-chip').textContent = g.stage.label + ' · ' + g.stage.name;
+    byId('snake-friends').textContent = String(g.companions.length);
+    byId('snake-goal').textContent = String(g.stage.goal);
+    byId('snake-score').textContent = String(g.score);
+  }
+
+  function snakeInput(dir) {
+    var g = snakeG;
+    if (!g || g.phase !== 'playing' || g.finished) return;
+    if (!SNAKE_DIRS[dir]) return;
+    var last = g.dirQueue.length ? g.dirQueue[g.dirQueue.length - 1] : g.dir;
+    if (dir === last || snakeIsOpposite(dir, last)) return;
+    if (g.dirQueue.length < 2) g.dirQueue.push(dir);
+  }
+
+  function snakeIsOpposite(a, b) {
+    return (a === 'left' && b === 'right') || (a === 'right' && b === 'left') ||
+      (a === 'up' && b === 'down') || (a === 'down' && b === 'up');
+  }
+
+  function snakeOnCell(g, x, y) {
+    for (var i = 0; i < g.segs.length; i++) {
+      if (g.segs[i].x === x && g.segs[i].y === y) return true;
+    }
+    return false;
+  }
+
+  function snakeFreeCell(g, safeFromHead) {
+    var used = {};
+    function mark(x, y) { used[x + ',' + y] = true; }
+    var i;
+    for (i = 0; i < g.segs.length; i++) mark(g.segs[i].x, g.segs[i].y);
+    for (i = 0; i < g.rocks.length; i++) mark(g.rocks[i].x, g.rocks[i].y);
+    if (g.food) mark(g.food.x, g.food.y);
+    if (g.gold) mark(g.gold.x, g.gold.y);
+    if (g.zap) mark(g.zap.x, g.zap.y);
+    for (i = 0; i < g.traps.length; i++) mark(g.traps[i].x, g.traps[i].y);
+    var head = g.segs[0];
+    if (safeFromHead) {
+      var d = SNAKE_DIRS[g.dir] || SNAKE_DIRS.right;
+      mark(head.x, head.y);
+      mark(head.x + d.x, head.y + d.y);
+    }
+    var free = [];
+    for (var y = 0; y < SNAKE_ROWS; y++) {
+      for (var x = 0; x < SNAKE_COLS; x++) {
+        if (used[x + ',' + y]) continue;
+        /* 머리 바로 앞·머리 주변 칸은 함정 스폰 금지 */
+        if (safeFromHead && Math.abs(x - head.x) + Math.abs(y - head.y) <= 1) continue;
+        free.push({ x: x, y: y });
+      }
+    }
+    if (!free.length) return null;
+    return pick(free);
+  }
+
+  function snakeSpawnFood(g) {
+    var pos = snakeFreeCell(g, false);
+    if (!pos) return null;
+    var f = pick(SNAKE_FOODS);
+    return { x: pos.x, y: pos.y, kind: f.kind, name: f.name };
+  }
+
+  function snakeSpawnTrap(g) {
+    var pos = snakeFreeCell(g, true);
+    if (!pos) return;
+    g.traps.push({ x: pos.x, y: pos.y, age: 0, ttl: SNAKE_TRAP_TOTAL, active: false });
+  }
+
+  function snakeAddCompanion(g) {
+    var comp = g.pool[g.companions.length % g.pool.length];
+    g.companions.push(comp);
+  }
+
+  function snakePop(g, gx, gy, text, color, ttl) {
+    var life = ttl || 0.9;
+    g.pops.push({ x: gx + 0.5, y: gy + 0.5, text: text, color: color || '#ffffff', life: life, ttl: life });
+  }
+
+  function snakeFlash(cls) {
+    var el = byId('snake-flash');
+    if (!el) return;
+    el.className = 'snake-flash';
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function snakeFrame(now) {
+    var g = snakeG;
+    if (!g || !g.running || g.finished) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - g.last) / 1000));
+    g.last = now;
+    g.time += dt;
+    snakeUpdate(g, dt);
+    if (g.finished) return;
+    var stepSec = g.stage.stepMs / 1000;
+    g.stepAcc += dt;
+    var guard = 0;
+    while (g.stepAcc >= stepSec && !g.finished && guard < 3) {
+      g.stepAcc -= stepSec;
+      snakeStep(g);
+      guard++;
+    }
+    if (g.finished) return;
+    var t = clamp(g.stepAcc / stepSec, 0, 1);
+    drawSnake(g, t);
+    if (g.running) g.raf = requestAnimationFrame(snakeFrame);
+  }
+
+  function snakeUpdate(g, dt) {
+    var i;
+    for (i = g.pops.length - 1; i >= 0; i--) {
+      g.pops[i].life -= dt;
+      if (g.pops[i].life <= 0) g.pops.splice(i, 1);
+    }
+    if (g.zapFx > 0) g.zapFx = Math.max(0, g.zapFx - dt);
+
+    if (g.stage.golden) {
+      if (g.gold) {
+        g.gold.ttl -= dt;
+        if (g.gold.ttl <= 0) { g.gold = null; g.goldNext = 6.5 + Math.random() * 3; }
+      } else {
+        g.goldNext -= dt;
+        if (g.goldNext <= 0) {
+          var gp = snakeFreeCell(g, false);
+          if (gp) g.gold = { x: gp.x, y: gp.y, ttl: SNAKE_GOLD_TTL };
+          else g.goldNext = 1.5;
+        }
+      }
+    }
+
+    if (g.stage.zap) {
+      if (g.zap) {
+        g.zap.ttl -= dt;
+        if (g.zap.ttl <= 0) { g.zap = null; g.zapNext = 8.5 + Math.random() * 3.5; }
+      } else {
+        g.zapNext -= dt;
+        if (g.zapNext <= 0) {
+          var zp = snakeFreeCell(g, false);
+          if (zp) g.zap = { x: zp.x, y: zp.y, ttl: SNAKE_ZAP_TTL };
+          else g.zapNext = 1.5;
+        }
+      }
+    }
+
+    if (g.stage.traps) {
+      g.trapNext -= dt;
+      if (g.trapNext <= 0) {
+        if (g.traps.length < 3) {
+          var n = (g.traps.length < 2 && Math.random() < 0.5) ? 2 : 1;
+          n = Math.min(n, 3 - g.traps.length);
+          for (i = 0; i < n; i++) snakeSpawnTrap(g);
+        }
+        g.trapNext = 3.1 + Math.random() * 1.2;
+      }
+      for (i = g.traps.length - 1; i >= 0; i--) {
+        var tr = g.traps[i];
+        tr.age += dt;
+        tr.ttl -= dt;
+        if (!tr.active && tr.age >= SNAKE_TRAP_WARN) {
+          /* 경고 중에 뱀이 그 칸 위에 있으면 함정을 접는다 */
+          if (snakeOnCell(g, tr.x, tr.y)) { g.traps.splice(i, 1); continue; }
+          tr.active = true;
+        }
+        if (tr.ttl <= 0) g.traps.splice(i, 1);
+      }
+    }
+  }
+
+  function snakeStep(g) {
+    while (g.dirQueue.length) {
+      var cand = g.dirQueue.shift();
+      if (cand !== g.dir && !snakeIsOpposite(cand, g.dir)) { g.dir = cand; break; }
+    }
+    var head = g.segs[0];
+    var d = SNAKE_DIRS[g.dir];
+    var nx = head.x + d.x;
+    var ny = head.y + d.y;
+    var i;
+
+    if (nx < 0 || ny < 0 || nx >= SNAKE_COLS || ny >= SNAKE_ROWS) { snakeEnd(g, 'wall'); return; }
+    for (i = 0; i < g.rocks.length; i++) {
+      if (g.rocks[i].x === nx && g.rocks[i].y === ny) { snakeEnd(g, 'rock'); return; }
+    }
+    for (i = 0; i < g.traps.length; i++) {
+      if (g.traps[i].active && g.traps[i].x === nx && g.traps[i].y === ny) { snakeEnd(g, 'trap'); return; }
+    }
+
+    var eatFood = !!(g.food && g.food.x === nx && g.food.y === ny);
+    var eatGold = !!(g.gold && g.gold.x === nx && g.gold.y === ny);
+    var eatZap = !!(g.zap && g.zap.x === nx && g.zap.y === ny);
+    var willGrow = eatFood || eatGold;
+
+    var limit = g.segs.length - (willGrow ? 0 : 1);
+    for (i = 0; i < limit; i++) {
+      if (g.segs[i].x === nx && g.segs[i].y === ny) { snakeEnd(g, 'tail'); return; }
+    }
+
+    g.prevSegs = g.segs.map(function (s) { return { x: s.x, y: s.y }; });
+    var next = [{ x: nx, y: ny }];
+    for (i = 0; i < g.segs.length; i++) next.push({ x: g.segs[i].x, y: g.segs[i].y });
+    if (!willGrow) next.pop();
+    g.segs = next;
+
+    if (eatZap) {
+      g.zap = null;
+      g.zapNext = 8.5 + Math.random() * 3.5;
+      g.score += 20;
+      g.bonus += 20;
+      g.zapFx = 0.75;
+      g.traps = [];
+      snakePop(g, nx, ny, '10만볼트!! ⚡ +20', '#ffe14d', 1.15);
+      snakeFlash('is-zap');
+      Sound.play('zap');
+      updateSnakeHud(g);
+    }
+
+    if (eatGold) {
+      g.gold = null;
+      g.goldNext = 6.5 + Math.random() * 3;
+      snakeAddCompanion(g);
+      g.score += 30;
+      g.bonus += 20;
+      snakePop(g, nx, ny, '🌟 황금열매 +30', '#ffe14d', 1.05);
+      Sound.play('heart');
+      updateSnakeHud(g);
+    }
+
+    if (eatFood) {
+      var fname = g.food.name;
+      g.food = null;
+      snakeAddCompanion(g);
+      g.score += 10;
+      snakePop(g, nx, ny, fname + ' 동료+1', '#ffffff', 0.95);
+      Sound.play('snakeEat');
+      g.food = snakeSpawnFood(g);
+      updateSnakeHud(g);
+    }
+
+    if (g.companions.length >= g.stage.goal) snakeEnd(g, 'clear');
+  }
+
+  function snakeWinLine(st) {
+    var lines = [
+      '으악! 저 녀석, 진짜 강하다옹... 오늘도 로켓단은 반짝이며 날아간다~ 야옹!',
+      '냐아악~! 이게 무슨 실력이야! 로켓단, 또 반짝하며 날아간다~ 야옹!',
+      '잠깐만! 우리가 로켓단인데... 그, 그만두겠다옹! 반짝☆하고 퇴장이다옹!',
+      '으아아! 피카츄의 10만볼트보다 무섭다옹! 로켓단은 오늘도 별을 보고 날아간다~'
+    ];
+    if (st.id === 2) lines.push('으악! 회색배지까지 뺏겼다옹! 로켓단은 반짝이며 도망간다~ 야옹!');
+    if (st.id === 3) lines.push('으악! 로켓단 본부가 무너졌다옹...! 오늘도 반짝이며 날아간다~ 야옹! 다시는 안 돌아온다옹!');
+    return pick(lines);
+  }
+
+  function snakeEnd(g, reason) {
+    if (!g || g.finished) return;
+    g.finished = true;
+    g.running = false;
+    g.phase = 'result';
+    cancelAnimationFrame(g.raf);
+    var st = g.stage;
+    var clear = reason === 'clear';
+    var cur = state.current;
+    var friends = g.companions.length;
+    var score = g.score;
+
+    /* 운동하기 보상: 체력 회복(기본 15~30 + 클리어 추가) + 행복도 소폭 + 진화 경험치 보너스 */
+    var energyGain = clamp(15 + friends + Math.round(g.bonus * 0.1), 15, 30) + (clear ? st.clearEnergy : 0);
+    var hap = clamp(3 + Math.floor(friends * 0.6), 3, 8) + (clear ? st.clearHap : 0);
+    var exp = 6 + friends + (clear ? st.clearExp : 0);
+
+    if (cur && !g.rewarded) {
+      g.rewarded = true;
+      cur.stats.energy = clamp(cur.stats.energy + energyGain, 0, 100);
+      cur.stats.fullness = clamp(cur.stats.fullness - 3, 0, 100);
+      cur.stats.happiness = clamp(cur.stats.happiness + hap, 0, 100);
+      cur.trainCount = (cur.trainCount || 0) + 1;
+      markCare(cur, 'train');
+      addExp(cur, exp);
+      if (clear && st.badge) {
+        if (!Array.isArray(cur.badges)) cur.badges = [];
+        if (cur.badges.indexOf(st.badge) < 0) cur.badges.push(st.badge);
+      }
+      if (score > (state.stats.snakeBest || 0)) state.stats.snakeBest = score;
+      if (clear && st.id === 3) state.stats.snakeClears = (state.stats.snakeClears || 0) + 1;
+      saveState();
+      renderHearts(-1);
+      updateDynamic();
+    }
+
+    var reasons = { wall: '벽에 쿵!', rock: '바위에 부딪혔어!', trap: '로켓단 그물에 걸렸어!', tail: '내 꼬리에 부딪혔어!' };
+    var panel = byId('snake-result');
+    panel.classList.remove('is-fail', 'is-clear');
+    panel.classList.add(clear ? 'is-clear' : 'is-fail');
+    var actor = byId('rocket-actor');
+    actor.classList.remove('is-taunt', 'is-blastoff');
+    void actor.offsetWidth;
+    actor.classList.add(clear ? 'is-blastoff' : 'is-taunt');
+
+    byId('rocket-name').textContent = clear ? '로켓단 · 당황' : '로켓단 · 도발';
+    byId('rocket-line').textContent = clear ? snakeWinLine(st) : pick(SNAKE_TAUNTS);
+
+    var badgeEl = byId('snake-result-badge');
+    if (clear && st.badge) {
+      badgeEl.hidden = false;
+      badgeEl.innerHTML = '<span class="snake-medal snake-medal--' + st.badge + '">' +
+        (st.badge === 'gray' ? '🪨' : '⚡') + '</span><span>' +
+        (st.badge === 'gray' ? '회색배지 획득!' : '로켓단 격퇴 배지 획득!') + '</span>';
+    } else {
+      badgeEl.hidden = true;
+      badgeEl.innerHTML = '';
+    }
+
+    var title, text;
+    if (clear) {
+      if (st.id === 3) title = '🏆 로켓단 격퇴! 최종 클리어!';
+      else if (st.id === 2) title = '🥈 회색체육관 클리어!';
+      else title = '🌳 상록숲 클리어!';
+      text = '동료 ' + friends + '마리를 모았어! (점수 ' + score + '점 · 체력 +' + energyGain +
+        ' · 행복 +' + hap + ' · 성장 +' + exp + ')';
+    } else {
+      title = '💥 앗! ' + (reasons[reason] || '여기서 끝!');
+      text = '동료 ' + friends + '마리 · 점수 ' + score + '점! 모은 만큼 보상도 챙겼어 (체력 +' + energyGain +
+        ' · 행복 +' + hap + ' · 성장 +' + exp + ')';
+    }
+    byId('snake-result-title').textContent = title;
+    byId('snake-result-text').textContent = text;
+
+    var nextBtn = byId('snake-next');
+    if (clear && g.stageIndex < SNAKE_STAGES.length - 1) {
+      nextBtn.hidden = false;
+      nextBtn.textContent = '다음 판 · ' + SNAKE_STAGES[g.stageIndex + 1].name + ' ➡️';
+    } else {
+      nextBtn.hidden = true;
+    }
+    byId('snake-retry').hidden = false;
+    byId('snake-retry').textContent = '🔄 이 판 다시 도전';
+    byId('snake-restart').hidden = g.stageIndex === 0;
+    byId('snake-ok').hidden = false;
+
+    byId('snake-result-bg').hidden = false;
+
+    pendingGameReaction = {
+      anim: 'anim-exercise',
+      fx: clear ? ['⚡', '💪', '✨', '🏅'] : ['💦', '💪', '✨'],
+      mood: '😆',
+      line: clear
+        ? pick(['모험 스네이크 클리어! 체력이 펄펄 솟아! ⚡', '로켓단을 물리쳤어! 정말 멋지다! 🏆', '친구들을 모으고 운동도 완료! 💪'])
+        : pick(['모험 스네이크 도전! 다음엔 꼭 이기자! 💪', '체력이 조금 올랐어! 다시 도전해 볼까? ⚡'])
+    };
+
+    if (clear) {
+      Sound.play('fanfare');
+      if (st.badge) Sound.play('heart', 0.35);
+    } else {
+      snakeFlash('is-crash');
+      Sound.play('snakeCrash');
+    }
+  }
+
+  function closeSnakeGame() {
+    if (snakeG) {
+      snakeG.running = false;
+      cancelAnimationFrame(snakeG.raf);
+    }
+    snakeG = null;
+    byId('snake-result-bg').hidden = true;
+    byId('snake-intro').hidden = true;
+    closeModal('modal-snake');
+    Sound.play('click');
+    finishGameReturn();
+  }
+
+  /* ---------- 13-h. 모험 스네이크: 캔버스 렌더링 ---------- */
+  function snakeRoundRect(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function snakeResize(g) {
+    var arena = byId('snake-arena');
+    var cv = byId('snake-canvas');
+    if (!arena || !cv) return;
+    var rect = arena.getBoundingClientRect();
+    var w = Math.max(60, Math.round(rect.width));
+    var h = Math.max(60, Math.round(rect.height));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pw = Math.round(w * dpr);
+    var ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var pad = 6;
+    var cell = Math.floor(Math.min((w - pad * 2) / SNAKE_COLS, (h - pad * 2) / SNAKE_ROWS));
+    cell = Math.max(8, cell);
+    var bw = cell * SNAKE_COLS;
+    var bh = cell * SNAKE_ROWS;
+    g.geom = {
+      w: w, h: h, cell: cell, bw: bw, bh: bh,
+      ox: Math.floor((w - bw) / 2), oy: Math.floor((h - bh) / 2), ctx: ctx
+    };
+  }
+
+  function snakeDrawImg(ctx, dexId, cx, cy, size) {
+    if (dexId == null) return;
+    var rec = snakeImg(dexId);
+    if (rec.ok && rec.img.naturalWidth > 0) {
+      ctx.drawImage(rec.img, cx - size / 2, cy - size / 2, size, size);
+    } else {
+      ctx.fillStyle = '#5a6a88';
+      ctx.font = '900 ' + Math.max(9, size * 0.45) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', cx, cy);
+    }
+  }
+
+  function snakeDrawRock(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.2)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.72, r * 0.95, r * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.95, cy + r * 0.55);
+    ctx.lineTo(cx - r * 0.8, cy - r * 0.2);
+    ctx.lineTo(cx - r * 0.25, cy - r * 0.82);
+    ctx.lineTo(cx + r * 0.45, cy - r * 0.72);
+    ctx.lineTo(cx + r * 0.95, cy - r * 0.05);
+    ctx.lineTo(cx + r * 0.8, cy + r * 0.6);
+    ctx.closePath();
+    var grd = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+    grd.addColorStop(0, '#c9ced8');
+    grd.addColorStop(0.55, '#9aa2b1');
+    grd.addColorStop(1, '#6f7888');
+    ctx.fillStyle = grd;
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, r * 0.16);
+    ctx.strokeStyle = '#3d4557';
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.5, cy - r * 0.35);
+    ctx.lineTo(cx - r * 0.15, cy - r * 0.62);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + r * 0.15, cy + r * 0.1);
+    ctx.lineTo(cx + r * 0.45, cy - r * 0.1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function snakeDrawTrap(ctx, cx, cy, c, tr, time) {
+    var s = c * 0.86;
+    var x = cx - s / 2;
+    var y = cy - s / 2;
+    ctx.save();
+    if (!tr.active) {
+      var blink = 0.35 + 0.4 * Math.abs(Math.sin(time * 14));
+      snakeRoundRect(ctx, x, y, s, s, c * 0.18);
+      ctx.fillStyle = 'rgba(255, 60, 90, ' + blink.toFixed(2) + ')';
+      ctx.fill();
+      ctx.strokeStyle = '#ffd0d8';
+      ctx.lineWidth = Math.max(1.5, c * 0.07);
+      ctx.setLineDash([c * 0.16, c * 0.1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 ' + (c * 0.52) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', cx, cy + c * 0.02);
+    } else {
+      var pulse = 0.82 + 0.18 * Math.sin(time * 9);
+      snakeRoundRect(ctx, x, y, s, s, c * 0.18);
+      ctx.fillStyle = 'rgba(225, 29, 72, ' + pulse.toFixed(2) + ')';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.8, c * 0.08);
+      ctx.strokeStyle = '#ffd0d8';
+      ctx.stroke();
+      ctx.save();
+      snakeRoundRect(ctx, x, y, s, s, c * 0.18);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = Math.max(1.2, c * 0.055);
+      var step = c * 0.28;
+      for (var d = -s; d <= s * 2; d += step) {
+        ctx.beginPath(); ctx.moveTo(x + d, y); ctx.lineTo(x + d + s, y + s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + d, y + s); ctx.lineTo(x + d + s, y); ctx.stroke();
+      }
+      ctx.restore();
+      var ratio = clamp(tr.ttl / SNAKE_TRAP_TOTAL, 0, 1);
+      ctx.fillStyle = 'rgba(255,225,77,.95)';
+      ctx.fillRect(x + c * 0.1, y + s - c * 0.12, (s - c * 0.2) * ratio, c * 0.07);
+    }
+    ctx.restore();
+  }
+
+  function snakeDrawFood(ctx, cx, cy, r, kind, time, ttl) {
+    ctx.save();
+    var glow = 0.5 + 0.5 * Math.sin(time * 6);
+    if (kind === 'gold') {
+      ctx.shadowColor = 'rgba(255, 220, 80, .95)';
+      ctx.shadowBlur = r * (0.7 + glow * 0.6);
+    }
+    if (kind === 'ball') {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, Math.PI * 2); ctx.closePath();
+      ctx.fillStyle = '#e84a4a'; ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#26324d';
+      ctx.lineWidth = Math.max(2, r * 0.22);
+      ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(1.8, r * 0.16);
+      ctx.strokeStyle = '#26324d'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.lineWidth = Math.max(1.5, r * 0.14);
+      ctx.strokeStyle = '#26324d'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.13, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+    } else if (kind === 'gold') {
+      var gg = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.15, cx, cy, r * 1.15);
+      gg.addColorStop(0, '#fff7b0');
+      gg.addColorStop(0.55, '#ffd23f');
+      gg.addColorStop(1, '#e08a2e');
+      ctx.beginPath(); ctx.arc(cx, cy + r * 0.05, r, 0, Math.PI * 2);
+      ctx.fillStyle = gg; ctx.fill();
+      ctx.lineWidth = Math.max(1.6, r * 0.16); ctx.strokeStyle = '#8a5a00'; ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.35, cy - r * 0.95, r * 0.42, r * 0.2, -0.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#58b347'; ctx.fill(); ctx.strokeStyle = '#1e4a1a'; ctx.lineWidth = Math.max(1, r * 0.1); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      var sx = cx - r * 0.35, sy = cy - r * 0.25, sr = r * 0.22 * (0.7 + glow * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.3, sy - sr * 0.3); ctx.lineTo(sx + sr, sy);
+      ctx.lineTo(sx + sr * 0.3, sy + sr * 0.3); ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr * 0.3, sy + sr * 0.3);
+      ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.3, sy - sr * 0.3); ctx.closePath(); ctx.fill();
+    } else {
+      var c1 = kind === 'orain' ? '#ffc247' : '#5b8def';
+      var c2 = kind === 'orain' ? '#ff8a3d' : '#3f5fd6';
+      var g1 = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.15, cx, cy, r * 1.15);
+      g1.addColorStop(0, kind === 'orain' ? '#fff0c2' : '#d7e4ff');
+      g1.addColorStop(0.5, c1);
+      g1.addColorStop(1, c2);
+      ctx.beginPath(); ctx.arc(cx, cy + r * 0.05, r, 0, Math.PI * 2);
+      ctx.fillStyle = g1; ctx.fill();
+      ctx.lineWidth = Math.max(1.6, r * 0.16); ctx.strokeStyle = '#26324d'; ctx.stroke();
+      if (kind === 'razz') {
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath(); ctx.arc(cx - r * 0.15, cy + r * 0.25, r * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + r * 0.3, cy - r * 0.05, r * 0.11, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.ellipse(cx + r * 0.32, cy - r * 0.92, r * 0.42, r * 0.2, -0.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#58b347'; ctx.fill(); ctx.strokeStyle = '#1e4a1a'; ctx.lineWidth = Math.max(1, r * 0.1); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx - r * 0.35, cy - r * 0.28, r * 0.2, r * 0.28, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill();
+    }
+    if (ttl != null) {
+      var maxTtl = kind === 'gold' ? SNAKE_GOLD_TTL : SNAKE_ZAP_TTL;
+      var frac = clamp(ttl / maxTtl, 0, 1);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = Math.max(1.5, r * 0.14);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function snakeDrawZap(ctx, cx, cy, c, time, ttl) {
+    var r = c * 0.46;
+    ctx.save();
+    var pulse = 0.5 + 0.5 * Math.sin(time * 9);
+    ctx.shadowColor = 'rgba(255, 225, 60, .95)';
+    ctx.shadowBlur = c * (0.45 + pulse * 0.4);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff6b0'; ctx.fill();
+    ctx.lineWidth = Math.max(2, c * 0.09); ctx.strokeStyle = '#e08a2e'; ctx.stroke();
+    ctx.shadowBlur = 0;
+    var rec = snakeImg(25);
+    if (rec.ok && rec.img.naturalWidth > 0) {
+      snakeDrawImg(ctx, 25, cx, cy, r * 1.75);
+    } else {
+      ctx.fillStyle = '#ffb300';
+      ctx.font = '900 ' + (c * 0.62) + 'px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚡', cx, cy);
+    }
+    ctx.fillStyle = '#ffb300';
+    ctx.font = '900 ' + (c * 0.42) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⚡', cx + r * 0.82, cy - r * 0.72);
+    var frac = clamp(ttl / SNAKE_ZAP_TTL, 0, 1);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+    ctx.strokeStyle = '#ffe14d';
+    ctx.lineWidth = Math.max(1.5, c * 0.08);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function snakeDrawBody(ctx, cx, cy, c, comp, idx) {
+    var r = c * 0.42;
+    ctx.fillStyle = 'rgba(0,0,0,.14)';
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.2, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = idx % 2 ? 'rgba(255,253,244,.95)' : 'rgba(255,243,207,.95)';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.8, c * 0.075);
+    ctx.strokeStyle = '#26324d';
+    ctx.stroke();
+    if (comp) snakeDrawImg(ctx, comp.dexId, cx, cy, r * 1.72);
+  }
+
+  function snakeDrawHead(ctx, cx, cy, c, g) {
+    var r = c * 0.48;
+    var bob = Math.sin(g.time * 10) * c * 0.03;
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.78, r * 0.85, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + bob, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#fffdf4'; ctx.fill();
+    ctx.lineWidth = Math.max(2, c * 0.09);
+    ctx.strokeStyle = '#26324d'; ctx.stroke();
+    snakeDrawImg(ctx, g.headDex, cx, cy + bob - r * 0.05, r * 1.65);
+    /* 대장 왕관 */
+    ctx.save();
+    ctx.translate(cx + r * 0.58, cy + bob - r * 1.0);
+    ctx.rotate(0.22);
+    var cw = r * 0.6;
+    var ch = r * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-cw, ch * 0.5);
+    ctx.lineTo(-cw * 0.95, -ch * 0.45);
+    ctx.lineTo(-cw * 0.35, 0);
+    ctx.lineTo(0, -ch * 0.7);
+    ctx.lineTo(cw * 0.35, 0);
+    ctx.lineTo(cw * 0.95, -ch * 0.45);
+    ctx.lineTo(cw, ch * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = '#ffd23f'; ctx.fill();
+    ctx.lineWidth = Math.max(1.5, c * 0.06);
+    ctx.strokeStyle = '#8a5a00'; ctx.stroke();
+    ctx.restore();
+  }
+
+  function snakeDrawZapFx(ctx, geo, fx) {
+    var alpha = clamp(fx / 0.75, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.strokeStyle = '#fff6b0';
+    ctx.lineWidth = Math.max(3, geo.cell * 0.16);
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = '#ffe14d';
+    ctx.shadowBlur = 16;
+    for (var b = 0; b < 4; b++) {
+      var sx = geo.ox + (0.12 + 0.25 * b + Math.random() * 0.1) * geo.bw;
+      var x = sx;
+      var y = geo.oy + Math.random() * geo.cell;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      var steps = 5;
+      for (var s = 1; s <= steps; s++) {
+        x = sx + (Math.random() * 2 - 1) * geo.cell * 1.3;
+        y = geo.oy + (s / steps) * geo.bh;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.fillStyle = '#fff6b0';
+    ctx.fillRect(0, 0, geo.w, geo.h);
+    ctx.restore();
+  }
+
+  function drawSnake(g, t) {
+    if (!g || !g.geom) return;
+    var geo = g.geom;
+    var ctx = geo.ctx;
+    var c = geo.cell;
+    var ox = geo.ox;
+    var oy = geo.oy;
+    var st = g.stage;
+    var W = geo.w;
+    var H = geo.h;
+    var x, y;
+    ctx.clearRect(0, 0, W, H);
+
+    /* 바깥 배경 */
+    ctx.fillStyle = st.theme === 'gym' ? '#6d7686' : (st.theme === 'rocket' ? '#151129' : '#356b2f');
+    ctx.fillRect(0, 0, W, H);
+
+    /* 보드 체커와 테마 무늬 */
+    var colA = st.theme === 'gym' ? '#d3d8e0' : (st.theme === 'rocket' ? '#322c5c' : '#8ed162');
+    var colB = st.theme === 'gym' ? '#bfc5cf' : (st.theme === 'rocket' ? '#2a254f' : '#7cc253');
+    var radius = Math.min(14, c * 0.5);
+    ctx.save();
+    snakeRoundRect(ctx, ox, oy, geo.bw, geo.bh, radius);
+    ctx.clip();
+    ctx.fillStyle = colB;
+    ctx.fillRect(ox, oy, geo.bw, geo.bh);
+    for (y = 0; y < SNAKE_ROWS; y++) {
+      for (x = 0; x < SNAKE_COLS; x++) {
+        if ((x + y) % 2 === 0) {
+          ctx.fillStyle = colA;
+          ctx.fillRect(ox + x * c, oy + y * c, c + 0.5, c + 0.5);
+        }
+      }
+    }
+    if (st.theme === 'rocket') {
+      ctx.fillStyle = 'rgba(225, 29, 72, .3)';
+      for (y = 1; y < SNAKE_ROWS; y += 2) {
+        for (x = 1; x < SNAKE_COLS; x += 2) {
+          ctx.beginPath();
+          ctx.arc(ox + (x + 0.5) * c, oy + (y + 0.5) * c, Math.max(1, c * 0.06), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (st.theme === 'forest') {
+      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      for (y = 0; y < SNAKE_ROWS; y++) {
+        for (x = 0; x < SNAKE_COLS; x++) {
+          if ((x * 7 + y * 13) % 23 === 0) {
+            ctx.beginPath();
+            ctx.arc(ox + (x + 0.3) * c, oy + (y + 0.7) * c, Math.max(1, c * 0.09), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    } else if (st.theme === 'gym') {
+      ctx.strokeStyle = 'rgba(38,50,77,.14)';
+      ctx.lineWidth = Math.max(1, c * 0.06);
+      for (y = 0; y <= SNAKE_ROWS; y += 2) {
+        ctx.beginPath(); ctx.moveTo(ox, oy + y * c); ctx.lineTo(ox + geo.bw, oy + y * c); ctx.stroke();
+      }
+      for (x = 0; x <= SNAKE_COLS; x += 2) {
+        ctx.beginPath(); ctx.moveTo(ox + x * c, oy); ctx.lineTo(ox + x * c, oy + geo.bh); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(38,50,77,.2)';
+      ctx.beginPath(); ctx.arc(ox + geo.bw / 2, oy + geo.bh / 2, c * 2.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ox + geo.bw / 2 - c * 2.2, oy + geo.bh / 2);
+      ctx.lineTo(ox + geo.bw / 2 + c * 2.2, oy + geo.bh / 2);
+      ctx.stroke();
+    }
+
+    /* 장애물 바위 */
+    for (var ri = 0; ri < g.rocks.length; ri++) {
+      snakeDrawRock(ctx, ox + (g.rocks[ri].x + 0.5) * c, oy + (g.rocks[ri].y + 0.5) * c, c * 0.44);
+    }
+
+    /* 로켓단 그물 함정 */
+    for (var ti = 0; ti < g.traps.length; ti++) {
+      snakeDrawTrap(ctx, ox + (g.traps[ti].x + 0.5) * c, oy + (g.traps[ti].y + 0.5) * c, c, g.traps[ti], g.time);
+    }
+
+    /* 먹이 · 황금열매 · 10만볼트 */
+    if (g.food) snakeDrawFood(ctx, ox + (g.food.x + 0.5) * c, oy + (g.food.y + 0.5) * c, c * 0.4, g.food.kind, g.time, null);
+    if (g.gold) snakeDrawFood(ctx, ox + (g.gold.x + 0.5) * c, oy + (g.gold.y + 0.5) * c, c * 0.42, 'gold', g.time, g.gold.ttl);
+    if (g.zap) snakeDrawZap(ctx, ox + (g.zap.x + 0.5) * c, oy + (g.zap.y + 0.5) * c, c, g.time, g.zap.ttl);
+
+    /* 뱀: 꼬리(동료들) → 머리(대장) */
+    for (var si = g.segs.length - 1; si >= 1; si--) {
+      var to = g.segs[si];
+      var from = g.prevSegs[si] || g.prevSegs[g.prevSegs.length - 1] || to;
+      var fx = from.x + (to.x - from.x) * t;
+      var fy = from.y + (to.y - from.y) * t;
+      snakeDrawBody(ctx, ox + (fx + 0.5) * c, oy + (fy + 0.5) * c, c, g.companions[si - 1], si);
+    }
+    var head = g.segs[0];
+    var hfrom = g.prevSegs[0] || head;
+    var hx = hfrom.x + (head.x - hfrom.x) * t;
+    var hy = hfrom.y + (head.y - hfrom.y) * t;
+    snakeDrawHead(ctx, ox + (hx + 0.5) * c, oy + (hy + 0.5) * c, c, g);
+
+    /* 먹이 팝업 */
+    for (var pi = 0; pi < g.pops.length; pi++) {
+      var p = g.pops[pi];
+      var k = 1 - p.life / p.ttl;
+      var px = ox + p.x * c;
+      var py = oy + (p.y - 0.15 - k * 0.95) * c;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, p.life / (p.ttl * 0.45));
+      ctx.font = '900 ' + Math.max(10, c * 0.6) + 'px Pretendard, "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = Math.max(2.5, c * 0.16);
+      ctx.strokeStyle = 'rgba(20,26,54,.9)';
+      ctx.strokeText(p.text, px, py);
+      ctx.fillStyle = p.color || '#ffffff';
+      ctx.fillText(p.text, px, py);
+      ctx.restore();
+    }
+
+    if (g.zapFx > 0) snakeDrawZapFx(ctx, geo, g.zapFx);
+    ctx.restore();
+
+    /* 보드 테두리 */
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = st.theme === 'rocket' ? '#ffd23f' : (st.theme === 'gym' ? '#26324d' : '#1e4a1a');
+    snakeRoundRect(ctx, ox + 1.5, oy + 1.5, geo.bw - 3, geo.bh - 3, radius);
+    ctx.stroke();
+  }
+
   /* ---------- 14. 진화 & 졸업 ---------- */
   function maybeAutoEvolve() {
     var cur = state.current;
@@ -2862,6 +3894,78 @@
     byId('ex-retry').addEventListener('click', function (e) { e.stopPropagation(); startExercise(); });
     byId('ex-ok').addEventListener('click', function (e) { e.stopPropagation(); closeExercise(); });
 
+    /* 운동하기 선택 (줄넘기 · 모험 스네이크) */
+    byId('modal-train').addEventListener('click', function (e) {
+      var card = e.target && e.target.closest ? e.target.closest('[data-train]') : null;
+      if (!card) return;
+      var which = card.getAttribute('data-train');
+      closeModal('modal-train');
+      if (which === 'snake') openSnakeGame();
+      else openExercise();
+    });
+
+    /* 모험 스네이크: 십자 버튼 · 스와이프 · 결과 버튼 */
+    var snakeDpad = byId('snake-dpad');
+    snakeDpad.addEventListener('pointerdown', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-dir]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      snakeInput(btn.getAttribute('data-dir'));
+    });
+    snakeDpad.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-dir]') : null;
+      if (!btn) return;
+      if (e.detail === 0) snakeInput(btn.getAttribute('data-dir'));
+    });
+    var snakeSwipe = null;
+    var snakeArenaEl = byId('snake-arena');
+    snakeArenaEl.addEventListener('pointerdown', function (e) {
+      if (!snakeG || snakeG.phase !== 'playing' || snakeG.finished) return;
+      if (e.target && e.target.closest && e.target.closest('.snake-intro')) return;
+      snakeSwipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { snakeArenaEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    snakeArenaEl.addEventListener('pointermove', function (e) {
+      if (!snakeSwipe || snakeSwipe.id !== e.pointerId) return;
+      var dx = e.clientX - snakeSwipe.x;
+      var dy = e.clientY - snakeSwipe.y;
+      var th = 22;
+      if (Math.abs(dx) < th && Math.abs(dy) < th) return;
+      if (Math.abs(dx) >= Math.abs(dy)) snakeInput(dx > 0 ? 'right' : 'left');
+      else snakeInput(dy > 0 ? 'down' : 'up');
+      snakeSwipe.x = e.clientX;
+      snakeSwipe.y = e.clientY;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      snakeArenaEl.addEventListener(ev, function (e) {
+        if (snakeSwipe && snakeSwipe.id === e.pointerId) snakeSwipe = null;
+      });
+    });
+    byId('snake-start').addEventListener('click', function (e) { e.stopPropagation(); Sound.play('click'); startSnakeRun(); });
+    byId('snake-next').addEventListener('click', function (e) {
+      e.stopPropagation();
+      Sound.play('click');
+      startSnakeStage(snakeG ? snakeG.stageIndex + 1 : 0, {});
+    });
+    byId('snake-retry').addEventListener('click', function (e) {
+      e.stopPropagation();
+      Sound.play('click');
+      startSnakeStage(snakeG ? snakeG.stageIndex : 0, { skipIntro: true });
+    });
+    byId('snake-restart').addEventListener('click', function (e) {
+      e.stopPropagation();
+      Sound.play('click');
+      startSnakeStage(0, { skipIntro: true });
+    });
+    byId('snake-ok').addEventListener('click', function (e) { e.stopPropagation(); closeSnakeGame(); });
+
+    window.addEventListener('resize', function () {
+      if (snakeG && snakeG.geom) {
+        snakeResize(snakeG);
+        if (snakeG.phase !== 'playing') drawSnake(snakeG, 0);
+      }
+    });
+
     /* 진화 오버레이 */
     byId('evo-ok').addEventListener('click', function (e) {
       e.stopPropagation();
@@ -2880,7 +3984,7 @@
         });
       })(closeBtns[i]);
     }
-    ['modal-box', 'modal-settings', 'modal-game', 'modal-games', 'modal-catch', 'modal-direction', 'modal-exercise'].forEach(function (id) {
+    ['modal-box', 'modal-settings', 'modal-game', 'modal-games', 'modal-catch', 'modal-direction', 'modal-exercise', 'modal-train', 'modal-snake'].forEach(function (id) {
       byId(id).addEventListener('click', function (e) {
         if (e.target !== byId(id)) return;
         routeModalClose(id);
@@ -2904,13 +4008,28 @@
           if (!byId('evo-ok').hidden) finishEvolutionOverlay();
           return;
         }
-        if (!byId('modal-catch').hidden) closeCatchGame();
+        if (!byId('modal-snake').hidden) closeSnakeGame();
+        else if (!byId('modal-train').hidden) closeTrainMenu();
+        else if (!byId('modal-catch').hidden) closeCatchGame();
         else if (!byId('modal-direction').hidden) closeDirectionGame();
         else if (!byId('modal-exercise').hidden) closeExercise();
         else if (!byId('modal-game').hidden) closeGame();
         else if (!byId('modal-games').hidden) closePlayMenu();
         else if (!byId('modal-box').hidden) closeModal('modal-box');
         else if (!byId('modal-settings').hidden) closeModal('modal-settings');
+        return;
+      }
+      if (!byId('modal-snake').hidden) {
+        var sk = e.key;
+        if (sk === 'ArrowUp' || sk === 'w' || sk === 'W') { e.preventDefault(); snakeInput('up'); }
+        else if (sk === 'ArrowDown' || sk === 's' || sk === 'S') { e.preventDefault(); snakeInput('down'); }
+        else if (sk === 'ArrowLeft' || sk === 'a' || sk === 'A') { e.preventDefault(); snakeInput('left'); }
+        else if (sk === 'ArrowRight' || sk === 'd' || sk === 'D') { e.preventDefault(); snakeInput('right'); }
+        else if ((sk === ' ' || sk === 'Enter') && snakeG && snakeG.phase === 'intro' && !snakeG.finished) {
+          e.preventDefault();
+          Sound.play('click');
+          startSnakeRun();
+        }
         return;
       }
       if (!byId('modal-catch').hidden) {
@@ -2967,6 +4086,8 @@
   function routeModalClose(id) {
     if (id === 'modal-game') closeGame();
     else if (id === 'modal-games') closePlayMenu();
+    else if (id === 'modal-train') closeTrainMenu();
+    else if (id === 'modal-snake') closeSnakeGame();
     else if (id === 'modal-catch') closeCatchGame();
     else if (id === 'modal-direction') closeDirectionGame();
     else if (id === 'modal-exercise') closeExercise();

@@ -825,6 +825,128 @@
     </div>
   </div>
 
+  <!-- 운동하기 선택: 줄넘기 · 모험 스네이크 -->
+  <div class="modal" id="modal-train" hidden role="dialog" aria-modal="true" aria-labelledby="train-title">
+    <div class="modal__card modal__card--games">
+      <header class="modal__head">
+        <h2 id="train-title">🏃 어떤 운동을 할까?</h2>
+        <button class="icon-btn" data-close="modal-train" type="button" aria-label="운동 선택 닫기">✕</button>
+      </header>
+      <p class="game-desc">운동하면 <b>체력</b>이 펄펄 솟고 <b>성장도</b>도 올라가~</p>
+      <div class="minigame-grid minigame-grid--two">
+        <button class="minigame-card minigame-card--jump" type="button" data-train="jump">
+          <span class="minigame-card__icon">🪢</span>
+          <span class="minigame-card__title">줄넘기</span>
+          <span class="minigame-card__desc">박자에 맞춰 점프! 체력을 크게 충전해요 (15초)</span>
+        </button>
+        <button class="minigame-card minigame-card--snake" type="button" data-train="snake">
+          <span class="minigame-card__icon">🐍</span>
+          <span class="minigame-card__title">모험 스네이크</span>
+          <span class="minigame-card__desc">동료 포켓몬을 모으며 3개 스테이지 모험! 체력도 쑥쑥!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 운동 미니게임: 모험 스네이크 -->
+  <div class="modal" id="modal-snake" hidden role="dialog" aria-modal="true" aria-labelledby="snake-title">
+    <div class="modal__card modal__card--arcade modal__card--snake">
+      <header class="modal__head">
+        <h2 id="snake-title">🐍 모험 스네이크</h2>
+        <button class="icon-btn" data-close="modal-snake" type="button" aria-label="게임 닫기">✕</button>
+      </header>
+      <div class="arcade-hud snake-hud">
+        <span class="arcade-hud__chip snake-stage-chip" id="snake-stage-chip">1판 · 상록숲</span>
+        <span class="arcade-hud__chip">🤝 동료 <b id="snake-friends">0</b>/<span id="snake-goal">5</span></span>
+        <span class="arcade-hud__chip">⭐ <b id="snake-score">0</b></span>
+      </div>
+      <div class="arcade-arena snake-arena" id="snake-arena">
+        <canvas id="snake-canvas" aria-label="모험 스네이크 보드"></canvas>
+        <div class="snake-flash" id="snake-flash" aria-hidden="true"></div>
+        <div class="snake-intro" id="snake-intro">
+          <p class="snake-intro__kicker" id="snake-intro-kicker">1판 · 도전!</p>
+          <h3 class="snake-intro__title" id="snake-intro-title">상록숲</h3>
+          <p class="snake-intro__desc" id="snake-intro-desc">태초마을 출발! 상록숲에서 친구들을 모으자!</p>
+          <p class="snake-intro__goal" id="snake-intro-goal">🎯 목표: 동료 5마리 모으기</p>
+          <p class="snake-intro__tips" id="snake-intro-tips"></p>
+          <button class="btn btn--big btn--primary snake-start" id="snake-start" type="button">출발! 🚀</button>
+        </div>
+      </div>
+      <p class="game-help"><b>십자 버튼</b>·<b>스와이프</b>·방향키로 이동! 열매를 먹으면 포켓몬 친구가 뒤따라와!</p>
+      <div class="snake-dpad" id="snake-dpad" aria-label="이동 버튼">
+        <button class="snake-dpad__btn snake-dpad__btn--up" type="button" data-dir="up" aria-label="위로 이동">▲</button>
+        <button class="snake-dpad__btn snake-dpad__btn--left" type="button" data-dir="left" aria-label="왼쪽으로 이동">◀</button>
+        <span class="snake-dpad__center" aria-hidden="true">🐍</span>
+        <button class="snake-dpad__btn snake-dpad__btn--right" type="button" data-dir="right" aria-label="오른쪽으로 이동">▶</button>
+        <button class="snake-dpad__btn snake-dpad__btn--down" type="button" data-dir="down" aria-label="아래로 이동">▼</button>
+      </div>
+    </div>
+
+    <!-- 결과 오버레이: 포켓몬 GO 스타일 로켓단 대사 -->
+    <div class="snake-result-bg" id="snake-result-bg" hidden>
+      <div class="snake-result" id="snake-result" role="alertdialog" aria-modal="true" aria-labelledby="snake-result-title">
+        <div class="rocket-talk">
+          <div class="rocket-actor" id="rocket-actor" aria-hidden="true">
+            <span class="rocket-blast rocket-blast--1">✨</span>
+            <span class="rocket-blast rocket-blast--2">💫</span>
+            <span class="rocket-blast rocket-blast--3">⭐</span>
+            <svg class="rocket-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="rocketAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff5d8f" stop-opacity=".5"/>
+                  <stop offset="100%" stop-color="#ff5d8f" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="70" cy="70" r="66" fill="url(#rocketAura)"/>
+              <g>
+                <circle cx="34" cy="34" r="22" fill="#e11d48" stroke="#fff" stroke-width="3.5"/>
+                <path d="M26 46 L26 22 L38 22 C46 22 46 34 38 34 L30 34 M36 34 L45 46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g>
+                <path d="M46 110 C46 88 55 79 70 79 C85 79 94 88 94 110 Z" fill="#2f3757" stroke="#fff8e1" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M58 80 L70 90 L82 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="70" cy="98" r="8.5" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+                <path d="M66 102 L66 93 L72 93 C76 93 76 98 72 98 L68 98 M71 98 L75 103" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M47 92 C36 84 31 74 35 64" fill="none" stroke="#2f3757" stroke-width="9" stroke-linecap="round"/>
+                <path d="M93 92 C104 84 109 74 105 64" fill="none" stroke="#2f3757" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="35" cy="62" r="5.5" fill="#fff8e1" stroke="#26324d" stroke-width="2.2"/>
+                <circle cx="105" cy="62" r="5.5" fill="#fff8e1" stroke="#26324d" stroke-width="2.2"/>
+              </g>
+              <path d="M44 46 L34 22 L58 34 Z" fill="#fff8e1" stroke="#26324d" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M34 22 L41 35 L48 31 Z" fill="#26324d"/>
+              <path d="M96 46 L106 22 L82 34 Z" fill="#fff8e1" stroke="#26324d" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M106 22 L99 35 L92 31 Z" fill="#26324d"/>
+              <ellipse cx="70" cy="56" rx="30" ry="24" fill="#fff8e1" stroke="#26324d" stroke-width="3"/>
+              <ellipse cx="70" cy="42" rx="7.5" ry="5" fill="#f4c542" stroke="#26324d" stroke-width="2.2"/>
+              <path d="M67 42 L73 42" stroke="#fff6b0" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="56" cy="57" rx="5.5" ry="6.5" fill="#fff" stroke="#26324d" stroke-width="2"/>
+              <ellipse cx="84" cy="57" rx="5.5" ry="6.5" fill="#fff" stroke="#26324d" stroke-width="2"/>
+              <circle cx="57" cy="58" r="2.8" fill="#1b2140"/>
+              <circle cx="83" cy="58" r="2.8" fill="#1b2140"/>
+              <path d="M49 49 L61 53 M91 49 L79 53" stroke="#26324d" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M66 65 L70 68 L74 65" fill="none" stroke="#26324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M70 68 C68 73 62 74 59 70 M70 68 C72 73 78 74 81 70" fill="none" stroke="#26324d" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M42 60 L26 56 M42 66 L26 69 M98 60 L114 56 M98 66 L114 69" stroke="#26324d" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="rocket-bubble">
+            <span class="rocket-name" id="rocket-name">로켓단</span>
+            <p class="rocket-line" id="rocket-line"></p>
+          </div>
+        </div>
+        <div class="snake-result__badge" id="snake-result-badge" hidden></div>
+        <p class="snake-result__title" id="snake-result-title"></p>
+        <p class="snake-result__text" id="snake-result-text"></p>
+        <div class="snake-result__btns">
+          <button class="btn btn--small btn--primary" id="snake-next" type="button" hidden>다음 판 도전 ➡️</button>
+          <button class="btn btn--small btn--ghost" id="snake-retry" type="button">🔄 이 판 다시 도전</button>
+          <button class="btn btn--small btn--ghost" id="snake-restart" type="button">↩️ 1판부터 다시</button>
+          <button class="btn btn--small btn--primary" id="snake-ok" type="button">좋아! ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 보관함 모달 -->
   <div class="modal" id="modal-box" hidden role="dialog" aria-modal="true" aria-labelledby="box-title">
     <div class="modal__card modal__card--wide">
