@@ -825,24 +825,24 @@
     </div>
   </div>
 
-  <!-- 운동하기 선택: 줄넘기 · 모험 스네이크 -->
-  <div class="modal" id="modal-train" hidden role="dialog" aria-modal="true" aria-labelledby="train-title">
+  <!-- 모험하기 선택: 모험 스네이크 · 포켓볼 버블버블 -->
+  <div class="modal" id="modal-adventure" hidden role="dialog" aria-modal="true" aria-labelledby="adventure-title">
     <div class="modal__card modal__card--games">
       <header class="modal__head">
-        <h2 id="train-title">🏃 어떤 운동을 할까?</h2>
-        <button class="icon-btn" data-close="modal-train" type="button" aria-label="운동 선택 닫기">✕</button>
+        <h2 id="adventure-title">🗺️ 어떤 모험을 떠날까?</h2>
+        <button class="icon-btn" data-close="modal-adventure" type="button" aria-label="모험 선택 닫기">✕</button>
       </header>
-      <p class="game-desc">운동하면 <b>체력</b>이 펄펄 솟고 <b>성장도</b>도 올라가~</p>
+      <p class="game-desc">모험을 떠나면 <b>체력</b>이 펄펄 솟고 <b>성장도</b>도 올라가~</p>
       <div class="minigame-grid minigame-grid--two">
-        <button class="minigame-card minigame-card--jump" type="button" data-train="jump">
-          <span class="minigame-card__icon">🪢</span>
-          <span class="minigame-card__title">줄넘기</span>
-          <span class="minigame-card__desc">박자에 맞춰 점프! 체력을 크게 충전해요 (15초)</span>
-        </button>
-        <button class="minigame-card minigame-card--snake" type="button" data-train="snake">
+        <button class="minigame-card minigame-card--snake" type="button" data-adventure="snake">
           <span class="minigame-card__icon">🐍</span>
           <span class="minigame-card__title">모험 스네이크</span>
           <span class="minigame-card__desc">동료 포켓몬을 모으며 3개 스테이지 모험! 체력도 쑥쑥!</span>
+        </button>
+        <button class="minigame-card minigame-card--bubble" type="button" data-adventure="bubble">
+          <span class="minigame-card__icon">🫧</span>
+          <span class="minigame-card__title">포켓볼 버블버블</span>
+          <span class="minigame-card__desc">지우가 되어 로켓단 기지 3층을 뚫고 갇힌 포켓몬을 구출! (3층 보스 냐옹)</span>
         </button>
       </div>
     </div>
@@ -942,6 +942,103 @@
           <button class="btn btn--small btn--ghost" id="snake-retry" type="button">🔄 이 판 다시 도전</button>
           <button class="btn btn--small btn--ghost" id="snake-restart" type="button">↩️ 1판부터 다시</button>
           <button class="btn btn--small btn--primary" id="snake-ok" type="button">좋아! ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모험 미니게임: 지우의 포켓볼 버블버블! 로켓단 기지 탈출 -->
+  <div class="modal" id="modal-bubble" hidden role="dialog" aria-modal="true" aria-labelledby="bubble-title">
+    <div class="modal__card modal__card--arcade modal__card--bubble">
+      <header class="modal__head">
+        <h2 id="bubble-title">🫧 지우의 포켓볼 버블버블!<span class="bubble-title-sub">로켓단 기지 탈출</span></h2>
+        <button class="icon-btn" data-close="modal-bubble" type="button" aria-label="게임 닫기">✕</button>
+      </header>
+      <div class="arcade-hud bubble-hud">
+        <span class="arcade-hud__chip bubble-floor-chip" id="bubble-floor">1층 · 로켓단 창고</span>
+        <span class="arcade-hud__chip">👾 남은 <b id="bubble-left">4</b></span>
+        <span class="arcade-hud__chip bubble-hearts" id="bubble-hearts" aria-label="지우 하트">❤️❤️❤️</span>
+        <span class="arcade-hud__chip">⭐ <b id="bubble-score">0</b></span>
+        <span class="arcade-hud__chip bubble-power-chip" id="bubble-power" hidden>⚡ 수퍼볼!</span>
+      </div>
+      <div class="arcade-arena bubble-arena" id="bubble-arena">
+        <canvas id="bubble-canvas" aria-label="포켓볼 버블버블 게임 화면"></canvas>
+        <div class="bubble-flash" id="bubble-flash" aria-hidden="true"></div>
+        <div class="bubble-banner" id="bubble-banner" role="status" hidden></div>
+      </div>
+      <p class="game-help"><b>◀ ▶</b> 이동 · <b>⬆️</b> 점프 · <b>🔴</b> 포켓볼 던지기! 갇힌 방울에 닿으면 톡! 구출 완료 (키보드 ← → · ↑/Space · ↓/X)</p>
+      <div class="bubble-controls">
+        <div class="bubble-pad-group">
+          <button class="bubble-pad bubble-pad--move" id="bubble-btn-left" type="button" aria-label="왼쪽으로 이동"><span class="bubble-pad__icon">◀</span><span class="bubble-pad__label">왼쪽</span></button>
+          <button class="bubble-pad bubble-pad--move" id="bubble-btn-right" type="button" aria-label="오른쪽으로 이동"><span class="bubble-pad__icon">▶</span><span class="bubble-pad__label">오른쪽</span></button>
+        </div>
+        <div class="bubble-pad-group">
+          <button class="bubble-pad bubble-pad--jump" id="bubble-btn-jump" type="button" aria-label="점프"><span class="bubble-pad__icon">⬆️</span><span class="bubble-pad__label">점프</span></button>
+          <button class="bubble-pad bubble-pad--throw" id="bubble-btn-throw" type="button" aria-label="포켓볼 던지기"><span class="bubble-pad__icon">🔴</span><span class="bubble-pad__label">포켓볼</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 오버레이: 포켓몬 GO 스타일 로켓단 대사 -->
+    <div class="snake-result-bg bubble-result-bg" id="bubble-result-bg" hidden>
+      <div class="snake-result" id="bubble-result" role="alertdialog" aria-modal="true" aria-labelledby="bubble-result-title">
+        <div class="rocket-talk">
+          <div class="rocket-actor" id="bubble-rocket-actor" aria-hidden="true">
+            <span class="rocket-blast rocket-blast--1">✨</span>
+            <span class="rocket-blast rocket-blast--2">💫</span>
+            <span class="rocket-blast rocket-blast--3">⭐</span>
+            <svg class="rocket-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="bubbleRocketAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff5d8f" stop-opacity=".5"/>
+                  <stop offset="100%" stop-color="#ff5d8f" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="70" cy="70" r="66" fill="url(#bubbleRocketAura)"/>
+              <g>
+                <circle cx="34" cy="34" r="22" fill="#e11d48" stroke="#fff" stroke-width="3.5"/>
+                <path d="M26 46 L26 22 L38 22 C46 22 46 34 38 34 L30 34 M36 34 L45 46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g>
+                <path d="M46 110 C46 88 55 79 70 79 C85 79 94 88 94 110 Z" fill="#2f3757" stroke="#fff8e1" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M58 80 L70 90 L82 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="70" cy="98" r="8.5" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+                <path d="M66 102 L66 93 L72 93 C76 93 76 98 72 98 L68 98 M71 98 L75 103" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M47 92 C36 84 31 74 35 64" fill="none" stroke="#2f3757" stroke-width="9" stroke-linecap="round"/>
+                <path d="M93 92 C104 84 109 74 105 64" fill="none" stroke="#2f3757" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="35" cy="62" r="5.5" fill="#fff8e1" stroke="#26324d" stroke-width="2.2"/>
+                <circle cx="105" cy="62" r="5.5" fill="#fff8e1" stroke="#26324d" stroke-width="2.2"/>
+              </g>
+              <path d="M44 46 L34 22 L58 34 Z" fill="#fff8e1" stroke="#26324d" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M34 22 L41 35 L48 31 Z" fill="#26324d"/>
+              <path d="M96 46 L106 22 L82 34 Z" fill="#fff8e1" stroke="#26324d" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M106 22 L99 35 L92 31 Z" fill="#26324d"/>
+              <ellipse cx="70" cy="56" rx="30" ry="24" fill="#fff8e1" stroke="#26324d" stroke-width="3"/>
+              <ellipse cx="70" cy="42" rx="7.5" ry="5" fill="#f4c542" stroke="#26324d" stroke-width="2.2"/>
+              <path d="M67 42 L73 42" stroke="#fff6b0" stroke-width="1.6" stroke-linecap="round"/>
+              <ellipse cx="56" cy="57" rx="5.5" ry="6.5" fill="#fff" stroke="#26324d" stroke-width="2"/>
+              <ellipse cx="84" cy="57" rx="5.5" ry="6.5" fill="#fff" stroke="#26324d" stroke-width="2"/>
+              <circle cx="57" cy="58" r="2.8" fill="#1b2140"/>
+              <circle cx="83" cy="58" r="2.8" fill="#1b2140"/>
+              <path d="M49 49 L61 53 M91 49 L79 53" stroke="#26324d" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M66 65 L70 68 L74 65" fill="none" stroke="#26324d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M70 68 C68 73 62 74 59 70 M70 68 C72 73 78 74 81 70" fill="none" stroke="#26324d" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M42 60 L26 56 M42 66 L26 69 M98 60 L114 56 M98 66 L114 69" stroke="#26324d" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="rocket-bubble">
+            <span class="rocket-name" id="bubble-rocket-name">로켓단</span>
+            <p class="rocket-line" id="bubble-rocket-line"></p>
+          </div>
+        </div>
+        <div class="snake-result__badge" id="bubble-result-badge" hidden></div>
+        <p class="snake-result__title" id="bubble-result-title"></p>
+        <p class="snake-result__text" id="bubble-result-text"></p>
+        <div class="snake-result__btns">
+          <button class="btn btn--small btn--primary" id="bubble-next" type="button" hidden>다음 층 ➡️</button>
+          <button class="btn btn--small btn--ghost" id="bubble-retry" type="button">🔄 이 층 다시 도전</button>
+          <button class="btn btn--small btn--ghost" id="bubble-restart" type="button">↩️ 1층부터 다시</button>
+          <button class="btn btn--small btn--primary" id="bubble-ok" type="button">좋아! ✨</button>
         </div>
       </div>
     </div>

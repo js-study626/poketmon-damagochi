@@ -1509,7 +1509,8 @@ button { font-family: inherit; }
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: minmax(0, 1fr);
   gap: clamp(7px, 1.1vmin, 14px);
 }
 
@@ -1537,6 +1538,14 @@ button { font-family: inherit; }
 .care-btn:nth-child(2) { --care-bg: #ffe3ee; }
 .care-btn:nth-child(3) { --care-bg: #e2f0ff; }
 .care-btn:nth-child(4) { --care-bg: #e3f5d9; }
+.care-btn:nth-child(5) { --care-bg: #fff0b8; }
+.care-btn--adventure {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: clamp(6px, 1.2vmin, 12px);
+  background: linear-gradient(180deg, #fff8d8 0%, #ffe58a 100%);
+}
+.care-btn--adventure .care-btn__emoji { font-size: clamp(24px, 4.8vmin, 44px); }
 .care-btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--navy); }
 .care-btn.is-locked { filter: grayscale(.55) opacity(.55); pointer-events: none; }
 
@@ -3055,6 +3064,105 @@ button { font-family: inherit; }
 }
 .snake-result__btns .btn { min-height: 42px; }
 
+/* ---------- 모험 미니게임: 지우의 포켓볼 버블버블 ---------- */
+.minigame-card--bubble { background: #dff4ff; }
+.modal__card--bubble { width: min(680px, 100%); gap: 8px; overflow-y: auto; }
+.bubble-title-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: clamp(11px, 1.55vmin, 14px);
+  font-weight: 900;
+  color: var(--navy-soft);
+  letter-spacing: -.01em;
+}
+.bubble-hud { flex-wrap: wrap; row-gap: 4px; }
+.bubble-floor-chip { background: var(--navy); color: #ffffff; }
+.bubble-hearts { letter-spacing: 1px; }
+.bubble-power-chip { background: #fff3cf; border-color: #e08a2e; }
+.bubble-arena {
+  height: clamp(230px, 44dvh, 390px);
+  background: #141a36;
+  border-radius: 18px;
+  touch-action: none;
+  user-select: none;
+}
+.bubble-arena canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bubble-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+}
+.bubble-flash.is-zap { animation: snakeFlashZap .55s ease; }
+.bubble-flash.is-bad { animation: arcadeFlashBad .34s ease; }
+.bubble-flash.is-gold { animation: arcadeFlashGold .34s ease; }
+.bubble-flash.is-good { animation: arcadeFlashGood .3s ease; }
+.bubble-banner {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: 94%;
+  padding: 5px 14px;
+  font-size: clamp(11px, 1.6vmin, 14px);
+  font-weight: 900;
+  color: #ffffff;
+  text-align: center;
+  background: rgba(20, 26, 54, .86);
+  border: 2px solid #ffe14d;
+  border-radius: 999px;
+  white-space: normal;
+  word-break: keep-all;
+  pointer-events: none;
+  animation: fadeIn .18s ease;
+}
+.bubble-banner[hidden] { display: none !important; }
+.bubble-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bubble-pad-group { display: flex; align-items: center; gap: 10px; }
+.bubble-pad {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: clamp(64px, 13vmin, 92px);
+  min-height: clamp(54px, 10.4vmin, 72px);
+  padding: 5px 10px;
+  font-family: inherit;
+  font-weight: 900;
+  color: var(--navy);
+  background: #ffffff;
+  border: var(--line);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--navy);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .06s ease, box-shadow .06s ease, background .1s ease;
+}
+.bubble-pad:active, .bubble-pad.is-on { transform: translateY(4px); box-shadow: 0 0 0 var(--navy); background: #ffe14d; }
+.bubble-pad--move { background: #e6ecff; }
+.bubble-pad--jump { background: #e3f5d9; }
+.bubble-pad--throw { background: #ffe3ee; }
+.bubble-pad__icon { font-size: clamp(22px, 3.6vmin, 30px); line-height: 1; pointer-events: none; }
+.bubble-pad__label { font-size: clamp(10px, 1.35vmin, 12.5px); font-weight: 900; color: var(--navy-soft); white-space: nowrap; pointer-events: none; }
+.snake-medal--escape { background: radial-gradient(circle at 35% 30%, #fff7b0, #ffd23f 55%, #e08a2e); }
+
 /* ---------- 10. 세로 화면 (portrait) ---------- */
 @media (orientation: portrait) {
   .egg-layout {
@@ -3080,6 +3188,13 @@ button { font-family: inherit; }
     grid-template-rows: none;
     grid-auto-rows: minmax(88px, 12vh);
   }
+  .care-grid--five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .care-grid--five .care-btn--adventure {
+    grid-column: auto;
+    flex-direction: column;
+    gap: clamp(2px, .6vh, 8px);
+  }
+  .care-grid--five .care-btn--adventure .care-btn__emoji { font-size: clamp(26px, 4.8vmin, 48px); }
 
   .care-btn__emoji { font-size: clamp(26px, 4.8vmin, 48px); }
   .care-btn__label { font-size: clamp(12.5px, 1.9vmin, 18px); }
@@ -3098,7 +3213,8 @@ button { font-family: inherit; }
   }
 
   .handheld {
-    min-height: calc(100% - 12px);
+    height: calc(100% - 12px);
+    min-height: 0;
     padding: 8px;
     gap: 6px;
     border-width: 3px;
@@ -3154,10 +3270,20 @@ button { font-family: inherit; }
 
   .care-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(58px, 1fr));
-    grid-auto-rows: auto;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(54px, 1fr);
     gap: 6px;
   }
+  .care-grid--five { grid-auto-rows: minmax(44px, 1fr); }
+  .care-grid--five .care-btn--adventure {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    min-height: 40px;
+    gap: 8px;
+    background: linear-gradient(180deg, #fff8d8 0%, #ffe58a 100%);
+  }
+  .care-grid--five .care-btn--adventure .care-btn__emoji { font-size: 21px; }
+  .care-grid--five .care-btn--adventure .care-btn__label { font-size: 14px; }
   .pet-stage { gap: 3px; }
   .care-btn { border-width: 2.5px; border-radius: 16px; box-shadow: 0 4px 0 var(--navy); padding: 5px 4px; gap: 1px; }
   .care-btn__emoji { font-size: 25px; }
@@ -3273,6 +3399,15 @@ button { font-family: inherit; }
   .rocket-actor { width: 82px; height: 82px; }
   .rocket-line { font-size: 12.5px; }
   .snake-result__btns .btn { min-height: 38px; padding: 6px 11px; font-size: 12.5px; }
+
+  /* 포켓볼 버블버블: 작은 화면 압축 */
+  .modal__card--bubble { gap: 5px; }
+  .bubble-arena { height: clamp(210px, 38dvh, 300px); border-width: 2.5px; border-radius: 15px; }
+  .bubble-pad-group { gap: 7px; }
+  .bubble-pad { min-width: 66px; min-height: 48px; padding: 4px 8px; border-width: 2.5px; border-radius: 14px; box-shadow: 0 3px 0 var(--navy); }
+  .bubble-pad__icon { font-size: 21px; }
+  .bubble-pad__label { font-size: 10.5px; }
+  .bubble-banner { font-size: 10.5px; padding: 4px 10px; }
 }
 
 @media (orientation: landscape) and (max-height: 620px) {
@@ -3289,6 +3424,16 @@ button { font-family: inherit; }
   .snake-intro { gap: 1px; padding: 4px 8px; }
   .snake-intro__title { font-size: 18px; }
   .snake-intro__desc { font-size: 11.5px; }
+  .modal__card--bubble { gap: 4px; }
+  .bubble-arena { height: clamp(170px, 34dvh, 240px); }
+  .bubble-pad { min-width: 56px; min-height: 40px; padding: 3px 8px; border-width: 2.5px; border-radius: 12px; box-shadow: 0 3px 0 var(--navy); }
+  .bubble-pad__icon { font-size: 17px; }
+  .bubble-pad__label { font-size: 9.5px; }
+  .bubble-banner { font-size: 10px; padding: 3px 9px; top: 4px; }
+  .care-btn { padding: 3px; gap: 1px; }
+  .care-btn__emoji { font-size: clamp(19px, 4.6vmin, 30px); }
+  .care-btn__label { font-size: clamp(11px, 1.7vmin, 14px); }
+  .care-btn--adventure .care-btn__emoji { font-size: clamp(17px, 4vmin, 26px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
